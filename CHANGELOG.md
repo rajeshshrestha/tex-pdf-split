@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+- Use the TeXLeaf leaf icon in the VS Code Activity Bar, Extensions view, and Visual Studio Marketplace listing.
+
 ## 0.6.0
 
 - Check unsaved LaTeX with ChkTeX and highlight misspelled prose with Aspell. Quick Fix offers corrections and a project word list.

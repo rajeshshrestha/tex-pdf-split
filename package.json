@@ -1,6 +1,7 @@
 {
   "name": "tex-pdf-split",
   "displayName": "TeXLeaf – Overleaf Sync for VS Code",
+  "icon": "media/texleaf.png",
   "description": "Edit LaTeX beside its PDF, jump between source and preview, and sync your project with Overleaf and GitHub.",
   "publisher": "rajeshshrestha",
   "author": "Rajesh Shrestha",
@@ -8,7 +9,7 @@
   "repository": { "type": "git", "url": "https://github.com/rajeshshrestha/tex-pdf-split.git" },
   "homepage": "https://github.com/rajeshshrestha/tex-pdf-split#readme",
   "bugs": { "url": "https://github.com/rajeshshrestha/tex-pdf-split/issues" },
-  "version": "0.6.0",
+  "version": "0.6.1",
   "engines": { "vscode": "^1.114.0" },
   "categories": ["Visualization", "Linters", "Formatters", "Themes"],
   "keywords": ["latex", "tex", "overleaf", "pdf", "synctex", "github"],
