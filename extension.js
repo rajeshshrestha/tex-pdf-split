@@ -5,13 +5,18 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { findRoot, buildArgs, forward, inverse } = require('./project');
+const { registerNavigator } = require('./navigator');
+const { registerSourceLinks, addToCodex } = require('./editor-actions');
+const { registerSync } = require('./sync-view');
 
 const isTex = uri => uri?.scheme === 'file' && /\.tex$/i.test(uri.fsPath);
+const validPoint = point => Number.isInteger(point?.page) && point.page > 0 && Number.isFinite(point.x) && Number.isFinite(point.y);
 const message = error => error.code === 'ENOENT'
   ? `Could not find ${error.path || error.cmd || 'the file or TeX tool'}. Check your project path and TeX installation.`
   : error.message;
 
 function activate(context) {
+  registerSync(context);
   const sessions = new Map();
   const output = vscode.window.createOutputChannel('TeX PDF Split');
   context.subscriptions.push(output);
@@ -28,14 +33,29 @@ function activate(context) {
     return selected?.[0].fsPath;
   }
 
-  async function sessionFor(uri) {
+  function resolveRoot(uri, interactive = true) {
     const folder = vscode.workspace.getWorkspaceFolder(uri)?.uri.fsPath;
     const config = vscode.workspace.getConfiguration('texPdfSplit', uri);
-    const root = await findRoot(uri.fsPath, folder, config.get('rootFile'), readText, selectRoot);
-    if (!root) return;
-    const defaultPdf = path.parse(root).name + '.pdf';
-    const pdf = path.resolve(path.dirname(root), config.get('pdfFile') || defaultPdf);
+    return findRoot(uri.fsPath, folder, config.get('rootFile'), readText, interactive ? selectRoot : () => undefined);
+  }
+
+  function pdfFor(root) {
+    const config = vscode.workspace.getConfiguration('texPdfSplit', vscode.Uri.file(root));
+    const pdf = path.resolve(path.dirname(root), config.get('pdfFile') || path.parse(root).name + '.pdf');
     if (path.extname(pdf).toLowerCase() !== '.pdf') throw new Error('The configured PDF filename must end in .pdf.');
+    return pdf;
+  }
+
+  const navigator = registerNavigator(context, {
+    readText, resolveRoot, pdfFor, chooseRoot: selectRoot,
+    showPdf: (uri, root) => enter('forward', uri, root)
+  });
+
+  async function sessionFor(uri, selectedRoot) {
+    const root = selectedRoot || await resolveRoot(uri);
+    if (!root) return;
+    await navigator.setProject(root);
+    const pdf = pdfFor(root);
     const key = JSON.stringify([root, pdf]);
     if (sessions.has(key)) return sessions.get(key);
 
@@ -72,7 +92,7 @@ function activate(context) {
             state.loaded = data.id;
             await deliverTarget(state);
           }
-        } else if (data.type === 'source' && Number.isInteger(data.page) && data.page > 0 && Number.isFinite(data.x) && Number.isFinite(data.y)) {
+        } else if (data.type === 'source' && validPoint(data)) {
           const result = await inverse(data, pdf, root);
           if (state.disposed) return;
           const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(result.file));
@@ -80,6 +100,16 @@ function activate(context) {
           const selection = new vscode.Selection(pos, pos);
           const editor = await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.One, selection, preview: false });
           editor.revealRange(selection, vscode.TextEditorRevealType.InCenterIfOutsideViewport);
+        } else if (data.type === 'codexSelection' && validPoint(data.start) && validPoint(data.end) && data.id === state.load) {
+          const [start, end] = await Promise.all([inverse(data.start, pdf, root), inverse(data.end, pdf, root)]);
+          if (state.disposed || data.id !== state.load) return;
+          if (start.file !== end.file) throw new Error('Select a passage from a single TeX file to add it to Codex.');
+          const doc = await vscode.workspace.openTextDocument(vscode.Uri.file(start.file));
+          const first = Math.min(start.line, end.line, doc.lineCount) - 1;
+          const last = Math.min(Math.max(start.line, end.line), doc.lineCount) - 1;
+          const selection = new vscode.Selection(doc.lineAt(first).range.start, doc.lineAt(last).range.end);
+          const editor = await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.One, selection, preview: false });
+          await addToCodex(editor);
         } else if (data.type === 'build') {
           await build(state);
         }
@@ -137,6 +167,7 @@ function activate(context) {
           child.once('close', code => code === 0 ? resolve() : reject(new Error('Build failed. See the TeX PDF Split output for the LaTeX error.')));
         });
         await sendPdf(state);
+        navigator.refresh();
       } catch (error) {
         output.appendLine(message(error));
         output.show(true);
@@ -148,7 +179,7 @@ function activate(context) {
     try { await state.building; } finally { state.building = undefined; }
   }
 
-  async function enter(action, resource) {
+  async function enter(action, resource, selectedRoot, position) {
     let uri = isTex(resource) ? resource : vscode.window.activeTextEditor?.document.uri;
     if (!isTex(uri)) {
       const chosen = await vscode.window.showOpenDialog({ title: 'Choose a LaTeX source file', filters: { LaTeX: ['tex'] }, canSelectMany: false });
@@ -161,13 +192,14 @@ function activate(context) {
     if (vscode.window.tabGroups.all.length <= 2 && (layout.orientation !== 0 || layout.groups.length !== 2)) {
       await vscode.commands.executeCommand('workbench.action.editorLayoutTwoColumns');
     }
-    const editor = await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.One, selection: previous?.selection, preview: false });
-    const state = await sessionFor(uri);
+    const selection = position ? new vscode.Selection(position, position) : previous?.selection;
+    const editor = await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.One, selection, preview: false });
+    const state = await sessionFor(uri, selectedRoot);
     if (!state) return;
     state.panel.reveal(vscode.ViewColumn.Two, true);
     if (action === 'build') return build(state);
     const sequence = ++state.request;
-    const pos = editor.selection.active;
+    const pos = position ?? editor.selection.active;
     try {
       const target = await forward(doc.fileName, pos.line + 1, pos.character + 1, state.pdf);
       if (sequence !== state.request || state.disposed) return;
@@ -179,9 +211,26 @@ function activate(context) {
     }
   }
 
+  registerSourceLinks(context, async (uri, pos) => {
+    try { await enter('forward', uri, undefined, pos); }
+    catch (error) { await vscode.window.showErrorMessage(message(error)); }
+  });
+  const activePreview = () => [...sessions.values()].find(state => state.panel.active);
+  context.subscriptions.push(vscode.commands.registerCommand('texPdfSplit.addToCodex', async () => {
+    try {
+      const state = activePreview();
+      if (state) return await state.post({ type: 'requestCodexSelection' });
+      const editor = vscode.window.activeTextEditor;
+      if (isTex(editor?.document.uri)) await addToCodex(editor);
+    } catch (error) { await vscode.window.showErrorMessage(message(error)); }
+  }));
   for (const command of ['open', 'forward', 'build']) {
     context.subscriptions.push(vscode.commands.registerCommand('texPdfSplit.' + command, async uri => {
-      try { await enter(command, uri); }
+      try {
+        const state = !uri && command === 'build' && activePreview();
+        if (state) await build(state);
+        else await enter(command, uri);
+      }
       catch (error) { await vscode.window.showErrorMessage(message(error)); }
     }));
   }
@@ -195,8 +244,9 @@ function html(webview, media) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="${url('pdfjs/web/pdf_viewer.css')}"><link rel="stylesheet" href="${url('preview.css')}"></head>
 <body><header aria-label="PDF controls">
-<button id="build" class="primary" title="Save the LaTeX sources and compile the PDF">Recompile</button>
+<button id="build" class="primary" title="Save the LaTeX sources and compile the PDF (Ctrl+Enter)">Recompile</button>
 <button id="source" title="Show the selected PDF position in the source editor" disabled>← Source</button>
+<button id="codex" title="Add the selected passage’s source lines to Codex (Ctrl+Shift+Enter)" disabled>Add to Codex</button>
 <span class="spacer"></span>
 <label class="page-control"><span class="sr">Page</span><input id="page" type="number" min="1" value="1" aria-label="PDF page" disabled><span aria-hidden="true">/</span><span id="count">–</span></label>
 <button id="out" aria-label="Zoom out" disabled>−</button><button id="fit" title="Fit page width" disabled>Fit</button><button id="in" aria-label="Zoom in" disabled>+</button>

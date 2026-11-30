@@ -5,19 +5,86 @@
   "publisher": "local-tools",
   "author": "Rajesh Shrestha",
   "repository": { "type": "git", "url": "https://github.com/rajeshshrestha/tex-pdf-split.git" },
-  "version": "0.1.0",
+  "version": "0.5.2",
   "engines": { "vscode": "^1.114.0" },
   "categories": ["Other"],
   "main": "./extension.js",
+  "activationEvents": ["onLanguage:latex", "onLanguage:tex", "onStartupFinished"],
   "extensionKind": ["workspace"],
   "capabilities": { "untrustedWorkspaces": { "supported": false }, "virtualWorkspaces": false },
   "contributes": {
     "commands": [
+      { "command": "texPdfSplit.sync.check", "title": "Check Sync Status", "category": "TeX Project Sync" },
+      { "command": "texPdfSplit.sync.sync", "title": "Synchronize", "category": "TeX Project Sync" },
+      { "command": "texPdfSplit.sync.selected", "title": "Auto-Commit Selected Files and Synchronize", "category": "TeX Project Sync" },
+      { "command": "texPdfSplit.sync.onSave", "title": "Configure Auto-Commit on Save", "category": "TeX Project Sync" },
+      { "command": "texPdfSplit.sync.staged", "title": "Commit Staged Changes and Synchronize", "category": "TeX Project Sync" },
+      { "command": "texPdfSplit.sync.review", "title": "Review and Merge Changes", "category": "TeX Project Sync" },
+      { "command": "texPdfSplit.sync.pickBranch", "title": "Review an Overleaf Branch on GitHub", "category": "TeX Project Sync" },
+      { "command": "texPdfSplit.sync.connect", "title": "Configure Overleaf Connection", "category": "TeX Project Sync" },
+      { "command": "texPdfSplit.sync.finish", "title": "Finish Review and Synchronize", "category": "TeX Project Sync" },
+      { "command": "texPdfSplit.sync.abort", "title": "Abort Merge Review", "category": "TeX Project Sync" },
       { "command": "texPdfSplit.open", "title": "Open TeX and PDF Side by Side", "category": "TeX PDF Split", "icon": "$(layout-sidebar-right)" },
       { "command": "texPdfSplit.forward", "title": "Show Cursor in PDF", "category": "TeX PDF Split", "icon": "$(arrow-right)" },
-      { "command": "texPdfSplit.build", "title": "Recompile PDF", "category": "TeX PDF Split", "icon": "$(play)" }
+      { "command": "texPdfSplit.build", "title": "Recompile PDF", "category": "TeX PDF Split", "icon": "$(play)" },
+      { "command": "texPdfSplit.addToCodex", "title": "Add Passage to Codex", "category": "TeX PDF Split" },
+      {"command": "texPdfSplit.showNavigator", "title": "Open Document Navigator", "category": "TeX PDF Split", "icon": "$(list-tree)"},
+      {"command": "texPdfSplit.chooseRoot", "title": "Choose Navigator Root Document", "category": "TeX PDF Split", "icon": "$(folder-opened)"},
+      {"command": "texPdfSplit.findEntry", "title": "Find Document Entry", "category": "TeX PDF Split", "icon": "$(search)"},
+      {"command": "texPdfSplit.refreshIndex", "title": "Refresh Navigator", "category": "TeX PDF Split", "icon": "$(refresh)"},
+      {"command": "texPdfSplit.revealSection", "title": "Reveal Current Section", "category": "TeX PDF Split", "icon": "$(target)"},
+      {"command": "texPdfSplit.insertMathSymbol", "title": "Insert Math Symbol", "category": "TeX PDF Split", "icon": "$(symbol-operator)"},
+      {"command": "texPdfSplit.goToEntry", "title": "Go to Source", "category": "TeX PDF Split", "icon": "$(go-to-file)"},
+      {"command": "texPdfSplit.entryPdf", "title": "Show Entry in PDF", "category": "TeX PDF Split", "icon": "$(open-preview)"},
+      {"command": "texPdfSplit.copyRef", "title": "Copy LaTeX Reference", "category": "TeX PDF Split", "icon": "$(copy)"},
+      {"command": "texPdfSplit.insertRef", "title": "Insert Reference at Cursor", "category": "TeX PDF Split", "icon": "$(insert)"},
+      {"command": "texPdfSplit.insertDefinedSymbol", "title": "Insert Command at Cursor", "category": "TeX PDF Split", "icon": "$(insert)"}
+    ],
+    "keybindings": [
+      { "command": "texPdfSplit.build", "key": "ctrl+enter", "when": "(editorTextFocus && resourceExtname == .tex) || activeWebviewPanelId == texPdfSplit.preview" },
+      { "command": "texPdfSplit.addToCodex", "key": "ctrl+shift+enter", "when": "(editorTextFocus && resourceExtname == .tex) || activeWebviewPanelId == texPdfSplit.preview" }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {"id": "tex-pdf-split-navigator", "title": "TeX Navigator", "icon": "media/navigator.svg"}
+      ]
+    },
+    "views": {
+      "tex-pdf-split-navigator": [
+        {"id": "texPdfSplit.outline", "name": "Document Outline"},
+        {"id": "texPdfSplit.index", "name": "Document Index"},
+        {"id": "texPdfSplit.syncView", "name": "Project Sync"}
+      ]
+    },
+    "viewsWelcome": [
+      {"view": "texPdfSplit.outline", "contents": "Open a TeX source or choose the root document to start navigating.\n[Choose Root Document](command:texPdfSplit.chooseRoot)"},
+      {"view": "texPdfSplit.index", "contents": "Open a TeX source or choose the root document to start navigating.\n[Choose Root Document](command:texPdfSplit.chooseRoot)"}
     ],
     "menus": {
+      "view/title": [
+        {"command": "texPdfSplit.findEntry", "when": "view == texPdfSplit.outline", "group": "navigation@1"},
+        {"command": "texPdfSplit.revealSection", "when": "view == texPdfSplit.outline", "group": "navigation@2"},
+        {"command": "texPdfSplit.insertMathSymbol", "when": "view == texPdfSplit.index", "group": "navigation@1"},
+        {"command": "texPdfSplit.refreshIndex", "when": "view == texPdfSplit.index", "group": "navigation@2"},
+        {"command": "texPdfSplit.chooseRoot", "when": "view == texPdfSplit.outline || view == texPdfSplit.index"}
+      ],
+      "view/item/context": [
+        {"command": "texPdfSplit.entryPdf", "when": "(view == texPdfSplit.outline || view == texPdfSplit.index) && viewItem =~ /^(entry|reference)$/", "group": "inline@1"},
+        {"command": "texPdfSplit.copyRef", "when": "(view == texPdfSplit.outline || view == texPdfSplit.index) && viewItem == reference", "group": "inline@2"},
+        {"command": "texPdfSplit.insertRef", "when": "(view == texPdfSplit.outline || view == texPdfSplit.index) && viewItem == reference", "group": "edit@1"},
+        {"command": "texPdfSplit.insertDefinedSymbol", "when": "view == texPdfSplit.index && viewItem == symbol", "group": "inline@1"}
+      ],
+      "commandPalette": [
+        {"command": "texPdfSplit.addToCodex", "when": "resourceExtname == .tex || activeWebviewPanelId == texPdfSplit.preview"},
+        {"command": "texPdfSplit.goToEntry", "when": "false"},
+        {"command": "texPdfSplit.entryPdf", "when": "false"},
+        {"command": "texPdfSplit.copyRef", "when": "false"},
+        {"command": "texPdfSplit.insertRef", "when": "false"},
+        {"command": "texPdfSplit.insertDefinedSymbol", "when": "false"}
+      ],
+      "editor/context": [
+        { "command": "texPdfSplit.addToCodex", "when": "resourceExtname == .tex", "group": "navigation@5" }
+      ],
       "editor/title": [
         { "command": "texPdfSplit.open", "when": "resourceExtname == .tex && !texPdfSplit.open", "group": "navigation@1" },
         { "command": "texPdfSplit.forward", "when": "resourceExtname == .tex && texPdfSplit.open", "group": "navigation@1" }
@@ -29,6 +96,15 @@
     "configuration": {
       "title": "TeX PDF Split",
       "properties": {
+        "texPdfSplit.sync.fileExtensions": {
+          "type": "array", "scope": "resource",
+          "items": { "type": "string", "pattern": "^\\.?[a-zA-Z0-9][a-zA-Z0-9_-]*$" },
+          "default": ["tex", "ltx", "sty", "cls", "clo", "cfg", "def", "bib", "bst", "bbx", "cbx", "lbx", "tikz", "pgf", "pdf_tex", "pdf", "eps", "png", "jpg", "jpeg", "svg", "csv", "tsv", "dat"],
+          "description": "Extensions eligible for auto-commit when a file is untracked. Git-tracked files qualify with any filename. Matching is case-insensitive. A leading dot is optional."
+        },
+        "texPdfSplit.sync.githubRemote": { "type": "string", "default": "origin", "scope": "resource", "description": "GitHub remote used for the document." },
+        "texPdfSplit.sync.githubBranch": { "type": "string", "default": "", "scope": "resource", "description": "GitHub branch to synchronize. An empty value uses the remote's default branch." },
+        "texPdfSplit.sync.overleafBranch": { "type": "string", "default": "", "scope": "resource", "description": "Branch on a direct Overleaf Git remote. An empty value discovers the advertised branch." },
         "texPdfSplit.rootFile": { "type": "string", "default": "", "scope": "resource", "description": "Optional root TeX file, relative to the workspace folder or absolute." },
         "texPdfSplit.pdfFile": { "type": "string", "default": "", "scope": "resource", "description": "Optional compiled PDF path, relative to the root TeX directory or absolute. Useful for a custom output directory or job name." }
       }

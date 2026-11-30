@@ -77,6 +77,7 @@ async function reveal(point, highlight = true) {
   const [left, top] = page.viewport.convertToViewportPoint(x, y);
   marker = document.createElement('span');
   marker.className = 'sync-marker';
+  marker.dataset.page = String(point.page);
   marker.style.left = (100 * left / page.viewport.width) + '%';
   marker.style.top = (100 * top / page.viewport.height) + '%';
   page.div.append(marker);
@@ -95,6 +96,11 @@ bus.on('pagesinit', () => {
   host.postMessage({ type: 'loaded', id: documentId });
 });
 bus.on('pagechanging', ({ pageNumber }) => { el('page').value = String(pageNumber); });
+bus.on('pagerendered', ({ pageNumber }) => {
+  if (marker && !marker.isConnected && marker.dataset.page === String(pageNumber)) {
+    viewer.getPageView(pageNumber - 1).div.append(marker);
+  }
+});
 
 async function load(data, id) {
   if (id < documentId) return;
@@ -127,6 +133,7 @@ async function load(data, id) {
     const old = viewer.pdfDocument;
     removeMarker();
     selected = undefined;
+    el('codex').disabled = true;
     links.setDocument(doc);
     viewer.setDocument(doc);
     void viewer.pagesPromise?.catch(error => report('Could not display the PDF. ' + error.message));
@@ -155,10 +162,44 @@ container.addEventListener('click', event => {
     reverse(point);
   }
 }, true);
-container.addEventListener('dblclick', event => {
-  const point = pointAt(event);
-  if (point) { event.preventDefault(); reverse(point); }
+function selectionEdge(range, atStart) {
+  const edge = range.cloneRange();
+  edge.collapse(atStart);
+  const node = edge.startContainer;
+  const element = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+  const page = element.closest?.('.textLayer')?.closest('.page');
+  if (!page || !container.contains(page)) return;
+  const offset = edge.startOffset;
+  if (node.nodeType === Node.TEXT_NODE && node.length) {
+    const index = Math.max(0, Math.min(node.length - 1, atStart ? offset : offset - 1));
+    edge.setStart(node, index);
+    edge.setEnd(node, index + 1);
+  }
+  const rect = edge.getBoundingClientRect();
+  if (!rect.height) return;
+  return pagePoint(viewer.getPageView(Number(page.dataset.pageNumber) - 1),
+    rect.left + rect.width / 2, rect.top + rect.height / 2);
+}
+
+function pdfSelection() {
+  const selection = window.getSelection();
+  if (!ready || !selection?.rangeCount || selection.isCollapsed) return;
+  const range = selection.getRangeAt(0);
+  const start = selectionEdge(range, true);
+  const end = selectionEdge(range, false);
+  if (start && end) return { type: 'codexSelection', id: documentId, start, end };
+}
+
+function addSelection() {
+  const data = pdfSelection();
+  if (data) host.postMessage(data);
+  else report('Select text on the PDF page to add its source lines to Codex.');
+}
+document.addEventListener('selectionchange', () => {
+  el('codex').disabled = !pdfSelection();
 });
+el('codex').onmousedown = event => event.preventDefault();
+el('codex').onclick = addSelection;
 el('source').onclick = () => reverse(selected ?? centerPoint());
 el('build').onclick = () => host.postMessage({ type: 'build' });
 el('page').onchange = () => {
@@ -179,6 +220,7 @@ window.addEventListener('message', ({ data }) => {
     else pending = data;
   }
   if (data.type === 'status') report(data.text);
+  if (data.type === 'requestCodexSelection') addSelection();
   if (data.type === 'building') {
     el('build').disabled = data.active;
     el('build').textContent = data.active ? 'Compiling…' : 'Recompile';
