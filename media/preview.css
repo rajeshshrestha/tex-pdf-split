@@ -1,0 +1,23 @@
+:root { color-scheme: light dark; }
+* { box-sizing: border-box; }
+body { padding: 0; margin: 0; height: 100vh; display: flex; flex-direction: column; color: var(--vscode-foreground); font: var(--vscode-font-size, 13px) var(--vscode-font-family, system-ui); }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 6px 8px; background: var(--vscode-editorGroupHeader-tabsBackground); border-bottom: 1px solid var(--vscode-panel-border, #8885); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; min-height: 27px; padding: 2px 7px; border: 1px solid transparent; border-radius: 4px; background: transparent; }
+button:hover { background: var(--vscode-toolbar-hoverBackground, #8883); }
+button:focus-visible, input:focus-visible { outline: 1px solid var(--vscode-focusBorder, #3788d8); outline-offset: 1px; }
+button:disabled, input:disabled { opacity: .5; cursor: default; }
+button.primary { background: #216d42; color: white; font-weight: 600; padding-inline: 11px; }
+button.primary:hover { background: #2a7a4d; }
+.spacer { flex: 1; }
+.page-control { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; padding-inline: 3px; }
+input { width: 4ch; min-width: 34px; text-align: right; padding: 2px; border: 1px solid var(--vscode-input-border, #8885); border-radius: 2px; background: var(--vscode-input-background); appearance: textfield; }
+input::-webkit-inner-spin-button { appearance: none; }
+.sr { position: absolute; left: -10000px; }
+#status { padding: 6px 10px; background: var(--vscode-editorWidget-background); }
+#status:empty { display: none; }
+main { position: relative; flex: 1; min-height: 0; }
+#scroller { position: absolute; inset: 0; overflow: auto; background: var(--vscode-sideBar-background, #303238); }
+.pdfViewer { padding-block: 6px; }
+.pdfViewer .page { box-sizing: content-box; }
+.sync-marker { position: absolute; pointer-events: none; z-index: 8; width: 25px; height: 14px; border: 2px solid #225fc9; background: #73abfc66; border-radius: 3px; transform: translate(-25%, -85%); }

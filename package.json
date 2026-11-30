@@ -1,0 +1,39 @@
+{
+  "name": "tex-pdf-split",
+  "displayName": "TeX PDF Split",
+  "description": "Edit LaTeX and review the compiled PDF side by side with two-way SyncTeX navigation.",
+  "publisher": "local-tools",
+  "author": "Rajesh Shrestha",
+  "repository": { "type": "git", "url": "https://github.com/rajeshshrestha/tex-pdf-split.git" },
+  "version": "0.1.0",
+  "engines": { "vscode": "^1.114.0" },
+  "categories": ["Other"],
+  "main": "./extension.js",
+  "extensionKind": ["workspace"],
+  "capabilities": { "untrustedWorkspaces": { "supported": false }, "virtualWorkspaces": false },
+  "contributes": {
+    "commands": [
+      { "command": "texPdfSplit.open", "title": "Open TeX and PDF Side by Side", "category": "TeX PDF Split", "icon": "$(layout-sidebar-right)" },
+      { "command": "texPdfSplit.forward", "title": "Show Cursor in PDF", "category": "TeX PDF Split", "icon": "$(arrow-right)" },
+      { "command": "texPdfSplit.build", "title": "Recompile PDF", "category": "TeX PDF Split", "icon": "$(play)" }
+    ],
+    "menus": {
+      "editor/title": [
+        { "command": "texPdfSplit.open", "when": "resourceExtname == .tex && !texPdfSplit.open", "group": "navigation@1" },
+        { "command": "texPdfSplit.forward", "when": "resourceExtname == .tex && texPdfSplit.open", "group": "navigation@1" }
+      ],
+      "explorer/context": [
+        { "command": "texPdfSplit.open", "when": "resourceExtname == .tex", "group": "navigation" }
+      ]
+    },
+    "configuration": {
+      "title": "TeX PDF Split",
+      "properties": {
+        "texPdfSplit.rootFile": { "type": "string", "default": "", "scope": "resource", "description": "Optional root TeX file, relative to the workspace folder or absolute." },
+        "texPdfSplit.pdfFile": { "type": "string", "default": "", "scope": "resource", "description": "Optional compiled PDF path, relative to the root TeX directory or absolute. Useful for a custom output directory or job name." }
+      }
+    }
+  },
+  "scripts": { "test": "node --test test/*.test.js", "vscode:prepublish": "node scripts/stage-viewer.js", "package": "vsce package --no-dependencies --skip-license" },
+  "devDependencies": { "@vscode/vsce": "3.6.2", "pdfjs-dist": "6.2.108" }
+}
