@@ -209,4 +209,4 @@ async function indexDocument(root, read = file => fs.readFile(file, 'utf8'), aux
   return { root, files, outline, groups };
 }
 
-module.exports = { indexDocument, groupNames };
+module.exports = { indexDocument, groupNames, mask, argument };

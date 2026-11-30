@@ -28,6 +28,25 @@ Versions through 0.5.3 used the extension ID `local-tools.tex-pdf-split`. Disabl
 - **Recompile.** Press **Ctrl+Enter** in either pane, or click **Recompile**, to save the project sources and run latexmk. SyncTeX navigation uses the latest compilation.
 - **Add a passage to Codex.** Select text in the TeX editor and press **Ctrl+Shift+Enter**, or right-click and choose **Add Passage to Codex**. With an empty selection, the shortcut selects the sentence at the cursor. In the PDF, select text and use the same shortcut or click **Add to Codex**. The extension maps the PDF selection to its TeX source and attaches the source lines to your current Codex chat draft. Add your question there and send it when ready. This action uses the OpenAI Codex VS Code extension.
 
+## Writing tools
+
+Install **ChkTeX**, **GNU Aspell** with a dictionary (US English by default), and **latexindent** on the machine where the workspace runs. Each tool works independently. Run **TeXLeaf: Check Writing Tools** to test your installation and read the results in the TeXLeaf Output channel.
+
+- **Linting.** ChkTeX underlines issues as you edit and lists its rule numbers in **Problems**. It checks the unsaved contents of the open source file. Set `texPdfSplit.lint.enabled` to `false` if another extension already provides these diagnostics.
+- **Spelling.** Aspell checks prose, including headings and captions. TeXLeaf skips comments, common math and verbatim environments, and citation and reference keys. Use **Quick Fix** on a marked word to choose a correction or add a technical term to your word list. Set `texPdfSplit.spelling.language` to an installed dictionary such as `en_GB`. Set `texPdfSplit.spelling.enabled` to `false` to turn off spelling highlights.
+- **Formatting.** Run **Format Document With… → TeXLeaf** on a LaTeX or TeX document. TeXLeaf uses latexindent with the editor's tab or space setting. To format on save, add the following to your workspace settings.
+
+```json
+{
+  "[latex]": {
+    "editor.defaultFormatter": "rajeshshrestha.tex-pdf-split",
+    "editor.formatOnSave": true
+  }
+}
+```
+
+- **Editor colors.** Open **Preferences: Color Theme** and choose **TeXLeaf Paper** (light) or **TeXLeaf Night** (dark). Both distinguish headings, commands, math, references, and comments. The colors apply to the editor and have no effect on the compiled PDF.
+
 ## Document navigator
 
 Click **TeXLeaf** in the Activity Bar, or run **TeXLeaf: Open Document Navigator**. The sidebar can stay open beside the source and PDF.

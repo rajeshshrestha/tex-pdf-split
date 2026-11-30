@@ -8,6 +8,7 @@ const { findRoot, buildArgs, forward, inverse } = require('./project');
 const { registerNavigator } = require('./navigator');
 const { registerSourceLinks, addToCodex } = require('./editor-actions');
 const { registerSync } = require('./sync-view');
+const { registerWriting } = require('./writing');
 
 const isTex = uri => uri?.scheme === 'file' && /\.tex$/i.test(uri.fsPath);
 const validPoint = point => Number.isInteger(point?.page) && point.page > 0 && Number.isFinite(point.x) && Number.isFinite(point.y);
@@ -20,6 +21,7 @@ function activate(context) {
   const sessions = new Map();
   const output = vscode.window.createOutputChannel('TeXLeaf');
   context.subscriptions.push(output);
+  registerWriting(context, output);
   const media = vscode.Uri.joinPath(context.extensionUri, 'media');
   const readText = async file => vscode.workspace.textDocuments.find(doc => doc.uri.fsPath === file)?.getText() ?? await fs.readFile(file, 'utf8');
 

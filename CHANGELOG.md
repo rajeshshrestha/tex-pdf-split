@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- Check unsaved LaTeX with ChkTeX and highlight misspelled prose with Aspell. Quick Fix offers corrections and a project word list.
+- Format LaTeX documents through VS Code using latexindent and the editor's indentation settings.
+- Add TeXLeaf Paper and TeXLeaf Night color themes and a command to check the local writing tools.
+- Include the TeXLeaf license and citation metadata in the extension package.
+
 ## 0.5.4
 
 - Package TeXLeaf under the Marketplace publisher Rajesh Shrestha (`rajeshshrestha.tex-pdf-split`).
