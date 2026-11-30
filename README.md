@@ -75,6 +75,14 @@ TeXLeaf passes the output directory and SyncTeX option to latexmk. A root direct
 - **Only GitHub shows the new changes.** If the project uses Overleaf's GitHub integration, open Overleaf's GitHub dialog and pull the changes there. With a direct Overleaf remote, run **Check Sync Status** and inspect the reported error before retrying **Synchronize**.
 - **Overleaf reports an invalid Git repository or an unresolved reference.** Run `git ls-tree -r HEAD` in the document checkout. Entries with mode `160000` are submodule references. If a separate tool repository was accidentally tracked, ignore that directory and remove only its index entry with `git rm --cached -- folder-name`. Review and commit the removal, then synchronize. If the submodule contains required manuscript files, first decide how to include those files in the project. [Overleaf's Git operations guide](https://docs.overleaf.com/integrations-and-add-ons/git-integration-and-github-synchronization/git-integration/advanced-git-operations)
 
+## License and citation
+
+You may use, modify, and redistribute TeXLeaf. When you share a paper, thesis, presentation, or software project prepared with TeXLeaf or a modified version, cite it in the work or its accompanying documentation. For private work, keep the citation or a copy of the license with your project. [Full license terms](https://github.com/rajeshshrestha/tex-pdf-split/blob/main/LICENSE.txt)
+
+> Rajesh Shrestha (2026). *TeXLeaf – Overleaf Sync for VS Code* [software]. https://github.com/rajeshshrestha/tex-pdf-split
+
+Include the version you used when known. On GitHub, select **Cite this repository** to copy an APA or BibTeX citation. [Citation metadata](https://github.com/rajeshshrestha/tex-pdf-split/blob/main/CITATION.cff)
+
 ## Source, releases, and support
 
 Browse the [TeXLeaf source repository](https://github.com/rajeshshrestha/tex-pdf-split), download a [versioned release](https://github.com/rajeshshrestha/tex-pdf-split/releases), or [report a reproducible issue](https://github.com/rajeshshrestha/tex-pdf-split/issues). For build or navigation issues, include the extension version, VS Code version, operating system, and a minimal TeX example.

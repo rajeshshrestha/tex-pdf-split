@@ -4,6 +4,7 @@
   "description": "Edit LaTeX beside its PDF, jump between source and preview, and sync your project with Overleaf and GitHub.",
   "publisher": "rajeshshrestha",
   "author": "Rajesh Shrestha",
+  "license": "SEE LICENSE IN LICENSE.txt",
   "repository": { "type": "git", "url": "https://github.com/rajeshshrestha/tex-pdf-split.git" },
   "homepage": "https://github.com/rajeshshrestha/tex-pdf-split#readme",
   "bugs": { "url": "https://github.com/rajeshshrestha/tex-pdf-split/issues" },
@@ -113,6 +114,6 @@
       }
     }
   },
-  "scripts": { "test": "node --test test/*.test.js", "vscode:prepublish": "node scripts/stage-viewer.js", "package": "vsce package --no-dependencies --skip-license" },
+  "scripts": { "test": "node --test test/*.test.js", "vscode:prepublish": "node scripts/stage-viewer.js", "package": "vsce package --no-dependencies" },
   "devDependencies": { "@vscode/vsce": "3.6.2", "pdfjs-dist": "6.2.108" }
 }
