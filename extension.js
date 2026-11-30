@@ -18,7 +18,7 @@ const message = error => error.code === 'ENOENT'
 function activate(context) {
   registerSync(context);
   const sessions = new Map();
-  const output = vscode.window.createOutputChannel('TeX PDF Split');
+  const output = vscode.window.createOutputChannel('TeXLeaf');
   context.subscriptions.push(output);
   const media = vscode.Uri.joinPath(context.extensionUri, 'media');
   const readText = async file => vscode.workspace.textDocuments.find(doc => doc.uri.fsPath === file)?.getText() ?? await fs.readFile(file, 'utf8');
@@ -164,7 +164,7 @@ function activate(context) {
           child.stdout.on('data', chunk => output.append(chunk.toString()));
           child.stderr.on('data', chunk => output.append(chunk.toString()));
           child.once('error', reject);
-          child.once('close', code => code === 0 ? resolve() : reject(new Error('Build failed. See the TeX PDF Split output for the LaTeX error.')));
+          child.once('close', code => code === 0 ? resolve() : reject(new Error('Build failed. See the TeXLeaf output for the LaTeX error.')));
         });
         await sendPdf(state);
         navigator.refresh();

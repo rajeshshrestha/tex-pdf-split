@@ -1,6 +1,8 @@
-# TeX PDF Split
+# TeXLeaf – Overleaf Sync for VS Code
 
-Open a LaTeX file and run **TeX PDF Split: Open TeX and PDF Side by Side** from the Command Palette. You can also use the split icon on a TeX editor or the context menu on a TeX file in Explorer. The source uses the normal VS Code editor. The PDF pane supports scrolling, page numbers, zoom, selectable text and internal links.
+Edit LaTeX beside its compiled PDF and use Project Sync to review and synchronize changes with Overleaf and GitHub.
+
+Open a LaTeX file and run **TeXLeaf: Open TeX and PDF Side by Side** from the Command Palette. You can also use the split icon on a TeX editor or the context menu on a TeX file in Explorer. The source uses the normal VS Code editor. The PDF pane supports scrolling, page numbers, zoom, selectable text and internal links.
 
 - **Jump between panes.** Ctrl+click a word in the TeX editor to highlight the corresponding passage in the PDF. Ctrl+click the PDF to return to its source. The editor follows VS Code’s link modifier (Cmd+click on macOS by default). The PDF accepts either Ctrl+click or Cmd+click. The source toolbar arrow and the PDF’s **← Source** button also support navigation.
 - **Recompile.** Press **Ctrl+Enter** in either pane, or click **Recompile**, to save the project sources and run latexmk. SyncTeX navigation uses the latest compilation.
@@ -8,7 +10,7 @@ Open a LaTeX file and run **TeX PDF Split: Open TeX and PDF Side by Side** from 
 
 ## Document navigator
 
-Click **TeX Navigator** in the Activity Bar, or run **TeX PDF Split: Open Document Navigator**. The sidebar can stay open beside the source and PDF.
+Click **TeXLeaf** in the Activity Bar, or run **TeXLeaf: Open Document Navigator**. The sidebar can stay open beside the source and PDF.
 
 - **Document Outline** follows chapters, sections, and subsections across included files. Click a heading to open its source. **Reveal Current Section** expands the outline to the heading above the cursor.
 - **Document Index** lists tables, figures, algorithms, labeled equations, theorem-like environments, command definitions, and labels. Expand a group to browse it. The navigator displays reference numbers and page information from the latest compilation when available.
@@ -19,7 +21,7 @@ The outline updates as you edit. Built-in TeX sectioning commands and literal fi
 
 ## Overleaf and GitHub synchronization
 
-Open **TeX Navigator → Project Sync** in the dissertation checkout. **Check Sync Status** fetches the configured branches and shows how many commits your local branch is ahead or behind. **Synchronize** fast-forwards to the newest version when it contains all the others. Independent changes stop synchronization and open a choice to review the merge.
+Open **TeXLeaf → Project Sync** in your LaTeX project. **Check Sync Status** fetches the configured branches and shows how many commits your local branch is ahead or behind. **Synchronize** fast-forwards to the newest version when it contains all the others. Independent changes stop synchronization and open a choice to review the merge.
 
 - **Auto-Commit Selected Files and Synchronize** opens a checklist of changed files, including new files and deletions. Check the whole files to publish and press Enter. The extension saves selected open files, generates a commit message, and synchronizes the branch. Other staged changes keep their staging.
 - **Configure Auto-Commit on Save** remembers a file selection for this workspace and branch. After you enable it, saving a selected file in VS Code automatically commits its saved contents and synchronizes. Nearby saves are grouped into one commit. Use the same command to change files, pause, resume, or turn it off. A merge or push error pauses automatic publishing. Use **Synchronize** or **Review and Merge Changes** to finish, then resume when ready.

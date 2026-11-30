@@ -1,11 +1,11 @@
 {
   "name": "tex-pdf-split",
-  "displayName": "TeX PDF Split",
-  "description": "Edit LaTeX and review the compiled PDF side by side with two-way SyncTeX navigation.",
+  "displayName": "TeXLeaf – Overleaf Sync for VS Code",
+  "description": "Edit LaTeX beside its PDF, jump between source and preview, and sync your project with Overleaf and GitHub.",
   "publisher": "local-tools",
   "author": "Rajesh Shrestha",
   "repository": { "type": "git", "url": "https://github.com/rajeshshrestha/tex-pdf-split.git" },
-  "version": "0.5.2",
+  "version": "0.5.3",
   "engines": { "vscode": "^1.114.0" },
   "categories": ["Other"],
   "main": "./extension.js",
@@ -14,31 +14,31 @@
   "capabilities": { "untrustedWorkspaces": { "supported": false }, "virtualWorkspaces": false },
   "contributes": {
     "commands": [
-      { "command": "texPdfSplit.sync.check", "title": "Check Sync Status", "category": "TeX Project Sync" },
-      { "command": "texPdfSplit.sync.sync", "title": "Synchronize", "category": "TeX Project Sync" },
-      { "command": "texPdfSplit.sync.selected", "title": "Auto-Commit Selected Files and Synchronize", "category": "TeX Project Sync" },
-      { "command": "texPdfSplit.sync.onSave", "title": "Configure Auto-Commit on Save", "category": "TeX Project Sync" },
-      { "command": "texPdfSplit.sync.staged", "title": "Commit Staged Changes and Synchronize", "category": "TeX Project Sync" },
-      { "command": "texPdfSplit.sync.review", "title": "Review and Merge Changes", "category": "TeX Project Sync" },
-      { "command": "texPdfSplit.sync.pickBranch", "title": "Review an Overleaf Branch on GitHub", "category": "TeX Project Sync" },
-      { "command": "texPdfSplit.sync.connect", "title": "Configure Overleaf Connection", "category": "TeX Project Sync" },
-      { "command": "texPdfSplit.sync.finish", "title": "Finish Review and Synchronize", "category": "TeX Project Sync" },
-      { "command": "texPdfSplit.sync.abort", "title": "Abort Merge Review", "category": "TeX Project Sync" },
-      { "command": "texPdfSplit.open", "title": "Open TeX and PDF Side by Side", "category": "TeX PDF Split", "icon": "$(layout-sidebar-right)" },
-      { "command": "texPdfSplit.forward", "title": "Show Cursor in PDF", "category": "TeX PDF Split", "icon": "$(arrow-right)" },
-      { "command": "texPdfSplit.build", "title": "Recompile PDF", "category": "TeX PDF Split", "icon": "$(play)" },
-      { "command": "texPdfSplit.addToCodex", "title": "Add Passage to Codex", "category": "TeX PDF Split" },
-      {"command": "texPdfSplit.showNavigator", "title": "Open Document Navigator", "category": "TeX PDF Split", "icon": "$(list-tree)"},
-      {"command": "texPdfSplit.chooseRoot", "title": "Choose Navigator Root Document", "category": "TeX PDF Split", "icon": "$(folder-opened)"},
-      {"command": "texPdfSplit.findEntry", "title": "Find Document Entry", "category": "TeX PDF Split", "icon": "$(search)"},
-      {"command": "texPdfSplit.refreshIndex", "title": "Refresh Navigator", "category": "TeX PDF Split", "icon": "$(refresh)"},
-      {"command": "texPdfSplit.revealSection", "title": "Reveal Current Section", "category": "TeX PDF Split", "icon": "$(target)"},
-      {"command": "texPdfSplit.insertMathSymbol", "title": "Insert Math Symbol", "category": "TeX PDF Split", "icon": "$(symbol-operator)"},
-      {"command": "texPdfSplit.goToEntry", "title": "Go to Source", "category": "TeX PDF Split", "icon": "$(go-to-file)"},
-      {"command": "texPdfSplit.entryPdf", "title": "Show Entry in PDF", "category": "TeX PDF Split", "icon": "$(open-preview)"},
-      {"command": "texPdfSplit.copyRef", "title": "Copy LaTeX Reference", "category": "TeX PDF Split", "icon": "$(copy)"},
-      {"command": "texPdfSplit.insertRef", "title": "Insert Reference at Cursor", "category": "TeX PDF Split", "icon": "$(insert)"},
-      {"command": "texPdfSplit.insertDefinedSymbol", "title": "Insert Command at Cursor", "category": "TeX PDF Split", "icon": "$(insert)"}
+      { "command": "texPdfSplit.sync.check", "title": "Check Sync Status", "category": "TeXLeaf" },
+      { "command": "texPdfSplit.sync.sync", "title": "Synchronize", "category": "TeXLeaf" },
+      { "command": "texPdfSplit.sync.selected", "title": "Auto-Commit Selected Files and Synchronize", "category": "TeXLeaf" },
+      { "command": "texPdfSplit.sync.onSave", "title": "Configure Auto-Commit on Save", "category": "TeXLeaf" },
+      { "command": "texPdfSplit.sync.staged", "title": "Commit Staged Changes and Synchronize", "category": "TeXLeaf" },
+      { "command": "texPdfSplit.sync.review", "title": "Review and Merge Changes", "category": "TeXLeaf" },
+      { "command": "texPdfSplit.sync.pickBranch", "title": "Review an Overleaf Branch on GitHub", "category": "TeXLeaf" },
+      { "command": "texPdfSplit.sync.connect", "title": "Configure Overleaf Connection", "category": "TeXLeaf" },
+      { "command": "texPdfSplit.sync.finish", "title": "Finish Review and Synchronize", "category": "TeXLeaf" },
+      { "command": "texPdfSplit.sync.abort", "title": "Abort Merge Review", "category": "TeXLeaf" },
+      { "command": "texPdfSplit.open", "title": "Open TeX and PDF Side by Side", "category": "TeXLeaf", "icon": "$(layout-sidebar-right)" },
+      { "command": "texPdfSplit.forward", "title": "Show Cursor in PDF", "category": "TeXLeaf", "icon": "$(arrow-right)" },
+      { "command": "texPdfSplit.build", "title": "Recompile PDF", "category": "TeXLeaf", "icon": "$(play)" },
+      { "command": "texPdfSplit.addToCodex", "title": "Add Passage to Codex", "category": "TeXLeaf" },
+      {"command": "texPdfSplit.showNavigator", "title": "Open Document Navigator", "category": "TeXLeaf", "icon": "$(list-tree)"},
+      {"command": "texPdfSplit.chooseRoot", "title": "Choose Navigator Root Document", "category": "TeXLeaf", "icon": "$(folder-opened)"},
+      {"command": "texPdfSplit.findEntry", "title": "Find Document Entry", "category": "TeXLeaf", "icon": "$(search)"},
+      {"command": "texPdfSplit.refreshIndex", "title": "Refresh Navigator", "category": "TeXLeaf", "icon": "$(refresh)"},
+      {"command": "texPdfSplit.revealSection", "title": "Reveal Current Section", "category": "TeXLeaf", "icon": "$(target)"},
+      {"command": "texPdfSplit.insertMathSymbol", "title": "Insert Math Symbol", "category": "TeXLeaf", "icon": "$(symbol-operator)"},
+      {"command": "texPdfSplit.goToEntry", "title": "Go to Source", "category": "TeXLeaf", "icon": "$(go-to-file)"},
+      {"command": "texPdfSplit.entryPdf", "title": "Show Entry in PDF", "category": "TeXLeaf", "icon": "$(open-preview)"},
+      {"command": "texPdfSplit.copyRef", "title": "Copy LaTeX Reference", "category": "TeXLeaf", "icon": "$(copy)"},
+      {"command": "texPdfSplit.insertRef", "title": "Insert Reference at Cursor", "category": "TeXLeaf", "icon": "$(insert)"},
+      {"command": "texPdfSplit.insertDefinedSymbol", "title": "Insert Command at Cursor", "category": "TeXLeaf", "icon": "$(insert)"}
     ],
     "keybindings": [
       { "command": "texPdfSplit.build", "key": "ctrl+enter", "when": "(editorTextFocus && resourceExtname == .tex) || activeWebviewPanelId == texPdfSplit.preview" },
@@ -46,7 +46,7 @@
     ],
     "viewsContainers": {
       "activitybar": [
-        {"id": "tex-pdf-split-navigator", "title": "TeX Navigator", "icon": "media/navigator.svg"}
+        {"id": "tex-pdf-split-navigator", "title": "TeXLeaf", "icon": "media/navigator.svg"}
       ]
     },
     "views": {
@@ -94,7 +94,7 @@
       ]
     },
     "configuration": {
-      "title": "TeX PDF Split",
+      "title": "TeXLeaf",
       "properties": {
         "texPdfSplit.sync.fileExtensions": {
           "type": "array", "scope": "resource",
