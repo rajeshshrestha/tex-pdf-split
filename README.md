@@ -2,7 +2,27 @@
 
 Edit LaTeX beside its compiled PDF and use Project Sync to review and synchronize changes with Overleaf and GitHub.
 
-Open a LaTeX file and run **TeXLeaf: Open TeX and PDF Side by Side** from the Command Palette. You can also use the split icon on a TeX editor or the context menu on a TeX file in Explorer. The source uses the normal VS Code editor. The PDF pane supports scrolling, page numbers, zoom, selectable text and internal links.
+## Install and open your first PDF
+
+1. Use VS Code 1.114 or later. Install a TeX distribution that provides `latexmk`, `synctex`, and the engine your project uses. These programs must be available on the machine where the VS Code workspace runs. Git is required for Project Sync.
+2. In the Extensions view, search for `@id:rajeshshrestha.tex-pdf-split` and install **TeXLeaf** by Rajesh Shrestha. For a manual installation, download the `.vsix` from the [latest GitHub release](https://github.com/rajeshshrestha/tex-pdf-split/releases/latest) and use **Extensions → … → Install from VSIX…**.
+3. Open your project's **folder** in a trusted workspace, then open its root `.tex` file (the one containing `\documentclass`). Run **TeXLeaf: Open TeX and PDF Side by Side** from the Command Palette.
+4. Press **Ctrl+Enter** to build. When the PDF appears, Ctrl+click a typeset sentence in either pane to jump to the corresponding position in the other. On macOS, use Cmd+click for the default editor link gesture.
+
+For a quick first build, save this as `main.tex` in an empty folder and follow steps 3 and 4.
+
+```tex
+\documentclass{article}
+\begin{document}
+This sentence appears in both the editor and the PDF.
+\end{document}
+```
+
+### Moving from the earlier GitHub VSIX
+
+Versions through 0.5.3 used the extension ID `local-tools.tex-pdf-split`. Disable that copy in Extensions before installing the Marketplace edition to avoid duplicate commands. The `texPdfSplit.*` settings, keybindings, and Git remotes still apply. If you enabled auto-commit on save, select your files again under **TeXLeaf → Project Sync → Configure Auto-Commit on Save** because VS Code stores that selection per extension.
+
+## Editing and shortcuts
 
 - **Jump between panes.** Ctrl+click a word in the TeX editor to highlight the corresponding passage in the PDF. Ctrl+click the PDF to return to its source. The editor follows VS Code’s link modifier (Cmd+click on macOS by default). The PDF accepts either Ctrl+click or Cmd+click. The source toolbar arrow and the PDF’s **← Source** button also support navigation.
 - **Recompile.** Press **Ctrl+Enter** in either pane, or click **Recompile**, to save the project sources and run latexmk. SyncTeX navigation uses the latest compilation.
@@ -33,12 +53,30 @@ Open **TeXLeaf → Project Sync** in your LaTeX project. **Check Sync Status** f
 
 To publish part of your local work, stage files or use **Stage Selected Ranges** in Source Control, then choose **Commit Staged Changes and Synchronize** and enter a commit message. Unstaged edits can stay in the working copy when only a push is needed. If the checkout needs a fast-forward or merge, commit or stash remaining tracked edits first. Each push checks that its destination still points to the reviewed commit. If the second destination rejects a push, the tool identifies the completed push and retains the merge commit locally. Run **Synchronize** again after checking the reported error.
 
-## Requirements
+## Multi-file projects and build directories
 
-Open a trusted local folder in VS Code. Install latexmk, synctex and the LaTeX engine on the machine running the workspace extension host. The PDF viewer uses a bundled copy of Mozilla PDF.js. The extension runs alongside LaTeX Workshop and can also run independently.
+TeXLeaf follows a `% !TeX root = ../main.tex` directive relative to the chapter containing it. Otherwise it looks for a document with a `\documentclass` declaration in the source directory and its ancestors inside the workspace. When more than one qualifies, choose your root.
 
-The extension follows a `% !TeX root = ...` directive, or looks for a document class in the source and its ancestor directories inside the workspace. When several root documents are possible, select the intended one. To make the choice permanent, set `texPdfSplit.rootFile` for that workspace. For a custom output directory or job name, set `texPdfSplit.pdfFile` relative to the root document. The PDF and its SyncTeX file should be together. A root-level TeX program directive can select XeLaTeX or LuaLaTeX.
+To use the same root for every chapter and place build output in a separate folder, add these settings to `.vscode/settings.json`. The root path is relative to the workspace. The PDF path is relative to the root document's directory.
 
-## Install or rebuild
+```json
+{
+  "texPdfSplit.rootFile": "main.tex",
+  "texPdfSplit.pdfFile": "build/main.pdf"
+}
+```
 
-Use **Extensions: Install from VSIX…** to install the packaged extension. To rebuild it from source, run `npm ci --ignore-scripts --omit=optional`, then `npm run package`.
+TeXLeaf passes the output directory and SyncTeX option to latexmk. A root directive such as `% !TeX program = xelatex` selects the engine. If another tool builds the PDF, enable SyncTeX in that build and place the matching `.synctex.gz` beside the PDF.
+
+## Troubleshooting
+
+- **The PDF is blank or the build fails.** Open **View → Output**, select **TeXLeaf**, and read the first LaTeX error. If VS Code cannot start latexmk, run `latexmk -v` in the workspace terminal and check the TeX installation.
+- **Ctrl+click jumps to the wrong place.** Recompile the current source and click a word that appears in the rendered PDF. Check that the PDF and SyncTeX file came from the same build. In the editor, use your configured VS Code link modifier or run **TeXLeaf: Show Cursor in PDF**.
+- **Only GitHub shows the new changes.** If the project uses Overleaf's GitHub integration, open Overleaf's GitHub dialog and pull the changes there. With a direct Overleaf remote, run **Check Sync Status** and inspect the reported error before retrying **Synchronize**.
+- **Overleaf reports an invalid Git repository or an unresolved reference.** Run `git ls-tree -r HEAD` in the document checkout. Entries with mode `160000` are submodule references. If a separate tool repository was accidentally tracked, ignore that directory and remove only its index entry with `git rm --cached -- folder-name`. Review and commit the removal, then synchronize. If the submodule contains required manuscript files, first decide how to include those files in the project. [Overleaf's Git operations guide](https://docs.overleaf.com/integrations-and-add-ons/git-integration-and-github-synchronization/git-integration/advanced-git-operations)
+
+## Source, releases, and support
+
+Browse the [TeXLeaf source repository](https://github.com/rajeshshrestha/tex-pdf-split), download a [versioned release](https://github.com/rajeshshrestha/tex-pdf-split/releases), or [report a reproducible issue](https://github.com/rajeshshrestha/tex-pdf-split/issues). For build or navigation issues, include the extension version, VS Code version, operating system, and a minimal TeX example.
+
+To build the extension from the repository, run `npm ci --ignore-scripts --omit=optional`, `npm test`, and `npm run package`.

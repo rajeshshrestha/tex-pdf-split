@@ -33,7 +33,7 @@ const trackedChanges = async root => Boolean((await git(root, ['status', '--porc
 const unmerged = async root => splitPaths((await git(root, ['diff', '--name-only', '--diff-filter=U', '-z'])).stdout);
 const branch = async root => {
   const name = await optional(root, ['symbolic-ref', '--quiet', '--short', 'HEAD']);
-  if (!name) throw new Error('Check out the local dissertation branch before synchronizing.');
+  if (!name) throw new Error('Check out a local project branch before synchronizing.');
   return name;
 };
 

@@ -77,7 +77,7 @@ function registerSync(context) {
     const folders = vscode.workspace.workspaceFolders || [];
     const active = vscode.window.activeTextEditor?.document.uri;
     const folder = (active && vscode.workspace.getWorkspaceFolder(active)) ??
-      (folders.length === 1 ? folders[0] : await vscode.window.showWorkspaceFolderPick({ placeHolder: 'Choose the dissertation checkout' }));
+      (folders.length === 1 ? folders[0] : await vscode.window.showWorkspaceFolderPick({ placeHolder: 'Choose the LaTeX project checkout' }));
     if (!folder) return;
     if (folder.uri.scheme !== 'file') throw new Error('Open a local Git checkout of the document.');
     return syncGit.value(folder.uri.fsPath, ['rev-parse', '--show-toplevel']);
