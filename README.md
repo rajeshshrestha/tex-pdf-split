@@ -45,7 +45,9 @@ Install **ChkTeX**, **GNU Aspell** with a dictionary (US English by default), an
 }
 ```
 
-- **Editor colors.** Open **Preferences: Color Theme** and choose **TeXLeaf Paper** (light) or **TeXLeaf Night** (dark). Both distinguish headings, commands, math, references, and comments. The colors apply to the editor and have no effect on the compiled PDF.
+- **Editor colors.** Open **Preferences: Color Theme** and choose **TeXLeaf Paper**, **TeXLeaf Night**, **TeXLeaf High Contrast Light**, or **TeXLeaf High Contrast Dark**. In the high-contrast themes, headings are bold, citations and references are underlined, and the current line and keyboard focus have visible outlines. These themes also style the PDF preview toolbar.
+
+For automatic switching with your operating system, enable **Window: Auto Detect High Contrast** in VS Code Settings and choose the two TeXLeaf themes under **Workbench: Preferred High Contrast Color Theme** (dark) and **Workbench: Preferred High Contrast Light Color Theme**.
 
 ## Document navigator
 

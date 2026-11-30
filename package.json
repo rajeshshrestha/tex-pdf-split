@@ -9,7 +9,7 @@
   "repository": { "type": "git", "url": "https://github.com/rajeshshrestha/tex-pdf-split.git" },
   "homepage": "https://github.com/rajeshshrestha/tex-pdf-split#readme",
   "bugs": { "url": "https://github.com/rajeshshrestha/tex-pdf-split/issues" },
-  "version": "0.6.1",
+  "version": "0.6.2",
   "engines": { "vscode": "^1.114.0" },
   "categories": ["Visualization", "Linters", "Formatters", "Themes"],
   "keywords": ["latex", "tex", "overleaf", "pdf", "synctex", "github"],
@@ -20,7 +20,9 @@
   "contributes": {
     "themes": [
       { "label": "TeXLeaf Paper", "uiTheme": "vs", "path": "./themes/paper.json" },
-      { "label": "TeXLeaf Night", "uiTheme": "vs-dark", "path": "./themes/night.json" }
+      { "label": "TeXLeaf Night", "uiTheme": "vs-dark", "path": "./themes/night.json" },
+      { "label": "TeXLeaf High Contrast Light", "uiTheme": "hc-light", "path": "./themes/high-contrast-light.json" },
+      { "label": "TeXLeaf High Contrast Dark", "uiTheme": "hc-black", "path": "./themes/high-contrast-dark.json" }
     ],
     "commands": [
       { "command": "texPdfSplit.checkWritingTools", "title": "Check Writing Tools", "category": "TeXLeaf" },

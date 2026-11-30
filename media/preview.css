@@ -21,3 +21,20 @@ main { position: relative; flex: 1; min-height: 0; }
 .pdfViewer { padding-block: 6px; }
 .pdfViewer .page { box-sizing: content-box; }
 .sync-marker { position: absolute; pointer-events: none; z-index: 8; width: 25px; height: 14px; border: 2px solid #225fc9; background: #73abfc66; border-radius: 3px; transform: translate(-25%, -85%); }
+
+:is(.vscode-high-contrast, .vscode-high-contrast-light) button {
+  border-color: var(--vscode-contrastBorder, currentColor);
+}
+:is(.vscode-high-contrast, .vscode-high-contrast-light) button.primary {
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+}
+:is(.vscode-high-contrast, .vscode-high-contrast-light) button.primary:hover {
+  background: var(--vscode-button-hoverBackground, var(--vscode-button-background));
+}
+:is(.vscode-high-contrast, .vscode-high-contrast-light) :is(button, input):focus-visible {
+  outline: 2px solid var(--vscode-focusBorder);
+}
+:is(.vscode-high-contrast, .vscode-high-contrast-light) .sync-marker {
+  background: transparent; border: 2px solid black; outline: 2px solid white;
+}

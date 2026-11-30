@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2
+
+- Add TeXLeaf High Contrast Light and TeXLeaf High Contrast Dark, with underlined references, bold headings, and visible focus and selection indicators.
+- Show stronger keyboard focus outlines in the PDF toolbar and a two-tone SyncTeX position marker in high-contrast mode.
+
 ## 0.6.1
 
 - Use the TeXLeaf leaf icon in the VS Code Activity Bar, Extensions view, and Visual Studio Marketplace listing.
