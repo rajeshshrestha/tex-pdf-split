@@ -4,7 +4,7 @@ const vscode = require('vscode');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
-const { findRoot, buildArgs, forward, inverse } = require('./project');
+const { findRoot, buildArgs, hasSyncMap, forward, inverse } = require('./project');
 const { registerNavigator } = require('./navigator');
 const { registerSourceLinks, addToCodex } = require('./editor-actions');
 const { registerSync } = require('./sync-view');
@@ -12,14 +12,17 @@ const { registerWriting } = require('./writing');
 
 const isTex = uri => uri?.scheme === 'file' && /\.tex$/i.test(uri.fsPath);
 const validPoint = point => Number.isInteger(point?.page) && point.page > 0 && Number.isFinite(point.x) && Number.isFinite(point.y);
-const message = error => error.code === 'ENOENT'
-  ? `Could not find ${error.path || error.cmd || 'the file or TeX tool'}. Check your project path and TeX installation.`
-  : error.message;
 
 function activate(context) {
   registerSync(context);
   const sessions = new Map();
   const output = vscode.window.createOutputChannel('TeXLeaf');
+  function message(error) {
+    if (error.cause) output.appendLine(error.cause.message);
+    return error.code === 'ENOENT'
+      ? `Could not find ${error.path || error.cmd || 'the file or TeX tool'}. Check your project path and TeX installation.`
+      : error.message;
+  }
   context.subscriptions.push(output);
   registerWriting(context, output);
   const media = vscode.Uri.joinPath(context.extensionUri, 'media');
@@ -102,6 +105,7 @@ function activate(context) {
           const selection = new vscode.Selection(pos, pos);
           const editor = await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.One, selection, preview: false });
           editor.revealRange(selection, vscode.TextEditorRevealType.InCenterIfOutsideViewport);
+          await post({ type: 'status', text: '' });
         } else if (data.type === 'codexSelection' && validPoint(data.start) && validPoint(data.end) && data.id === state.load) {
           const [start, end] = await Promise.all([inverse(data.start, pdf, root), inverse(data.end, pdf, root)]);
           if (state.disposed || data.id !== state.load) return;
@@ -112,6 +116,7 @@ function activate(context) {
           const selection = new vscode.Selection(doc.lineAt(first).range.start, doc.lineAt(last).range.end);
           const editor = await vscode.window.showTextDocument(doc, { viewColumn: vscode.ViewColumn.One, selection, preview: false });
           await addToCodex(editor);
+          await post({ type: 'status', text: '' });
         } else if (data.type === 'build') {
           await build(state);
         }
@@ -156,10 +161,7 @@ function activate(context) {
           if (!await doc.save()) throw new Error('Build cancelled because a project source could not be saved.');
         }
         const args = buildArgs(state.root, state.pdf, await readText(state.root));
-        const base = state.pdf.slice(0, -4);
-        const maps = await Promise.all(['.synctex.gz', '.synctex'].map(suffix =>
-          fs.access(base + suffix).then(() => true, () => false)));
-        if (!maps.includes(true)) args.unshift('-g');
+        if (!await hasSyncMap(state.pdf)) args.unshift('-g');
         output.appendLine('Building ' + state.root);
         await new Promise((resolve, reject) => {
           const child = spawn('latexmk', args, { cwd: directory, windowsHide: true, shell: false });

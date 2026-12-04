@@ -216,6 +216,7 @@ container.addEventListener('scroll', () => { selected = undefined; }, { passive:
 window.addEventListener('message', ({ data }) => {
   if (data.type === 'document') void load(data.data, data.id);
   if (data.type === 'locate') {
+    report('');
     if (ready) void reveal(data);
     else pending = data;
   }

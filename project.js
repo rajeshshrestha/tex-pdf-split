@@ -60,10 +60,36 @@ function buildArgs(root, pdf, text) {
   return [...args, root];
 }
 
-async function sync(args, cwd) {
-  const { stdout } = await run('synctex', args, { cwd, windowsHide: true, maxBuffer: 4 * 1024 * 1024 });
-  const block = stdout.split('SyncTeX result begin')[1]?.split('SyncTeX result end')[0];
-  if (!block) throw new Error('No matching position. Recompile the project and try a line of typeset text.');
+async function hasSyncMap(pdf) {
+  const base = pdf.slice(0, -path.extname(pdf).length);
+  for (const suffix of ['.synctex.gz', '.synctex']) {
+    try {
+      const stat = await fs.stat(base + suffix);
+      if (stat.isFile() && stat.size > 0) return true;
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+  }
+  return false;
+}
+
+async function sync(args, cwd, pdf) {
+  let stdout;
+  let failure;
+  try {
+    ({ stdout } = await run('synctex', args, { cwd, windowsHide: true, maxBuffer: 4 * 1024 * 1024 }));
+  } catch (error) {
+    if (typeof error.code !== 'number') throw error;
+    failure = error;
+  }
+  const block = stdout?.split('SyncTeX result begin')[1]?.split('SyncTeX result end')[0];
+  if (!block) {
+    // Some clients exit successfully with no result for a missing map in forward search.
+    const hint = await hasSyncMap(pdf)
+      ? 'No matching position. Recompile the project and try a line of typeset text.'
+      : `Source navigation needs a SyncTeX file for ${path.basename(pdf)}. Press Ctrl+Enter to generate it, then try again.`;
+    throw new Error(hint, { cause: failure });
+  }
   // Input paths may include spaces and drive-letter colons. Take the first result.
   const fields = {};
   for (const line of block.split(/\r?\n/)) {
@@ -74,7 +100,7 @@ async function sync(args, cwd) {
 }
 
 async function forward(source, line, column, pdf) {
-  const f = await sync(['view', '-i', `${line}:${column}:${source}`, '-o', pdf], path.dirname(pdf));
+  const f = await sync(['view', '-i', `${line}:${column}:${source}`, '-o', pdf], path.dirname(pdf), pdf);
   const result = { page: Number(f.Page), x: Number(f.x), y: Number(f.y) };
   if (!Number.isInteger(result.page) || result.page < 1 || !Number.isFinite(result.x) || !Number.isFinite(result.y)) {
     throw new Error('SyncTeX could not locate that source line.');
@@ -83,9 +109,9 @@ async function forward(source, line, column, pdf) {
 }
 
 async function inverse(point, pdf, root) {
-  const f = await sync(['edit', '-o', `${point.page}:${point.x}:${point.y}:${pdf}`], path.dirname(root));
+  const f = await sync(['edit', '-o', `${point.page}:${point.x}:${point.y}:${pdf}`], path.dirname(root), pdf);
   if (!f.Input || !Number.isInteger(Number(f.Line)) || Number(f.Line) < 1) throw new Error('No source line at that position.');
   return { file: path.resolve(path.dirname(root), f.Input), line: Number(f.Line), column: Math.max(1, Number(f.Column) || 1) };
 }
 
-module.exports = { findRoot, buildArgs, forward, inverse };
+module.exports = { findRoot, buildArgs, hasSyncMap, forward, inverse };

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.3
+
+- When a PDF has no SyncTeX file, clicking in either pane now shows a short instruction to press Ctrl+Enter. Recompiling also regenerates an empty SyncTeX file.
+- Clear the PDF navigation message after a successful jump.
+
 ## 0.6.2
 
 - Add TeXLeaf High Contrast Light and TeXLeaf High Contrast Dark, with underlined references, bold headings, and visible focus and selection indicators.
