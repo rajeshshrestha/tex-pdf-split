@@ -5,3 +5,4 @@ scripts/**
 *.vsix
 package-lock.json
 test/**
+docs/demos/**

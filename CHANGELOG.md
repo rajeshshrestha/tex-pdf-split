@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.4
+
+- Add captioned videos and inline animated previews to the Marketplace overview for PDF navigation, finding tables, and synchronizing selected files.
+
 ## 0.6.3
 
 - When a PDF has no SyncTeX file, clicking in either pane now shows a short instruction to press Ctrl+Enter. Recompiling also regenerates an empty SyncTeX file.

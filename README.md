@@ -9,6 +9,10 @@ Edit LaTeX beside its compiled PDF and use Project Sync to review and synchroniz
 3. Open your project's **folder** in a trusted workspace, then open its root `.tex` file (the one containing `\documentclass`). Run **TeXLeaf: Open TeX and PDF Side by Side** from the Command Palette.
 4. Press **Ctrl+Enter** to build. When the PDF appears, Ctrl+click a typeset sentence in either pane to jump to the corresponding position in the other. On macOS, use Cmd+click for the default editor link gesture.
 
+![TeXLeaf builds a two-page article, highlights a source line in the PDF, and opens the included results.tex file when its sentence is clicked in the preview.](https://raw.githubusercontent.com/rajeshshrestha/tex-pdf-split/v0.6.4/docs/demos/build-and-navigate.gif)
+
+[Download the build and navigation video (MP4)](https://github.com/rajeshshrestha/tex-pdf-split/releases/download/v0.6.4/build-and-navigate.mp4)
+
 For a quick first build, save this as `main.tex` in an empty folder and follow steps 3 and 4.
 
 ```tex
@@ -53,6 +57,10 @@ For automatic switching with your operating system, enable **Window: Auto Detect
 
 Click **TeXLeaf** in the Activity Bar, or run **TeXLeaf: Open Document Navigator**. The sidebar can stay open beside the source and PDF.
 
+![The TeXLeaf sidebar opens, Tables expands, and selecting Crest positions brings the editor to the table caption in results.tex.](https://raw.githubusercontent.com/rajeshshrestha/tex-pdf-split/v0.6.4/docs/demos/document-navigator.gif)
+
+[Download the document navigator video (MP4)](https://github.com/rajeshshrestha/tex-pdf-split/releases/download/v0.6.4/document-navigator.mp4)
+
 - **Document Outline** follows chapters, sections, and subsections across included files. Click a heading to open its source. **Reveal Current Section** expands the outline to the heading above the cursor.
 - **Document Index** lists tables, figures, algorithms, labeled equations, theorem-like environments, command definitions, and labels. Expand a group to browse it. The navigator displays reference numbers and page information from the latest compilation when available.
 - **Find Document Entry** searches across both views by title, label, section, or filename. Hover over an entry for **Show Entry in PDF**. For a labeled item, copy its reference or right-click to insert it at the source cursor.
@@ -67,6 +75,10 @@ Open **TeXLeaf → Project Sync** in your LaTeX project. **Check Sync Status** f
 - **Auto-Commit Selected Files and Synchronize** opens a checklist of changed files, including new files and deletions. Check the whole files to publish and press Enter. The extension saves selected open files, generates a commit message, and synchronizes the branch. Other staged changes keep their staging.
 - **Configure Auto-Commit on Save** remembers a file selection for this workspace and branch. After you enable it, saving a selected file in VS Code automatically commits its saved contents and synchronizes. Nearby saves are grouped into one commit. Use the same command to change files, pause, resume, or turn it off. A merge or push error pauses automatic publishing. Use **Synchronize** or **Review and Merge Changes** to finish, then resume when ready.
 - Both auto-commit pickers include Git-tracked files of any type, including extensionless files such as `latexmkrc`. New, untracked files qualify when their extension appears in `texPdfSplit.sync.fileExtensions`. The default list covers LaTeX sources, bibliography and style files, figures, and plot data. Auto-commit on save checks the same rule for each selected file.
+
+![Project Sync lists two edited files. Selecting only results.tex commits and pushes it, and the status confirms that the other edit remains local.](https://raw.githubusercontent.com/rajeshshrestha/tex-pdf-split/v0.6.4/docs/demos/selected-file-sync.gif)
+
+[Download the selected-file sync video (MP4)](https://github.com/rajeshshrestha/tex-pdf-split/releases/download/v0.6.4/selected-file-sync.mp4)
 
 - **Using an Overleaf-linked GitHub repository.** The default connection uses `origin` and its default branch. In Overleaf, use **Integrations → GitHub → Push Overleaf changes to GitHub** to make browser edits visible to VS Code. After synchronizing in VS Code, pull the changes from GitHub in the same Overleaf dialog. Project Sync detects outstanding `overleaf-*` and `overleaf/*` conflict branches. Use **Review an Overleaf Branch on GitHub** for a branch with another name. [Overleaf’s GitHub synchronization guide](https://docs.overleaf.com/integrations-and-add-ons/git-integration-and-github-synchronization/github-synchronization)
 - **Publishing directly to both destinations.** Choose **Configure Overleaf Connection** and select a separate Git remote or paste the project’s Overleaf Git URL. The extension stores the remote selection in the checkout’s Git configuration and discovers the remote branch. Authentication uses VS Code’s Git environment and your Git credential helper. For Overleaf HTTPS, enter `git` as the username and your Overleaf Git token as the password when prompted. [Overleaf’s Git authentication guide](https://docs.overleaf.com/integrations-and-add-ons/git-integration-and-github-synchronization/git-integration/git-integration-authentication-tokens)
