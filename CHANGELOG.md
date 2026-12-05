@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.5
+
+- Lead the Marketplace overview with five captioned videos on creating an Overleaf project, cloning it, connecting TeXLeaf, auto-committing edits, and synchronizing incoming changes.
+
 ## 0.6.4
 
 - Add captioned videos and inline animated previews to the Marketplace overview for PDF navigation, finding tables, and synchronizing selected files.

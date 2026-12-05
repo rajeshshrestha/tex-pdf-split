@@ -5,7 +5,7 @@ title: "TeXLeaf – Overleaf Sync for VS Code"
 authors:
   - family-names: Shrestha
     given-names: Rajesh
-version: "0.6.4"
+version: "0.6.5"
 date-released: "2026-12-04"
 repository-code: "https://github.com/rajeshshrestha/tex-pdf-split"
 url: "https://github.com/rajeshshrestha/tex-pdf-split"

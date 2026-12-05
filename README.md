@@ -2,6 +2,71 @@
 
 Edit LaTeX beside its compiled PDF and use Project Sync to review and synchronize changes with Overleaf and GitHub.
 
+## Start with an Overleaf project
+
+This walkthrough follows one manuscript, **Wave notes**, from a blank Overleaf project to a local VS Code checkout. TeXLeaf uses two Git remotes, `overleaf` for the online editor and `origin` for GitHub. You’ll need Git, VS Code 1.114 or later with TeXLeaf installed, and a project whose owner has access to Overleaf’s premium Git integration. [Overleaf Git availability](https://docs.overleaf.com/getting-started/free-and-premium-plans/premium-features)
+
+### 1. Create the project and copy its Git URL
+
+In the Overleaf dashboard, choose **New project → Blank project**, enter **Wave notes**, and click **Create**. When `main.tex` opens, choose **Integrations → Git** in the editor sidebar. Copy the HTTPS URL from the displayed clone command. In the older editor layout, use **Menu → Git**. [Overleaf project guide](https://docs.overleaf.com/getting-started/your-first-project) · [Git authentication guide](https://docs.overleaf.com/integrations-and-add-ons/git-integration-and-github-synchronization/git-integration/git-integration-authentication-tokens)
+
+![Illustrated Overleaf menu sequence from New project and Blank project to the project name, Integrations, and the Git clone URL.](https://raw.githubusercontent.com/rajeshshrestha/tex-pdf-split/v0.6.5/docs/demos/create-overleaf-project.gif)
+
+[Download the illustrated Overleaf setup (MP4, 17 seconds)](https://github.com/rajeshshrestha/tex-pdf-split/releases/download/v0.6.5/create-overleaf-project.mp4)
+
+### 2. Clone locally and add the GitHub remote
+
+Run these commands from the directory where you keep your projects. Replace the example URL with the one you copied. If Git asks for credentials, use `git` as the username and your **Overleaf Git authentication token** at the password prompt. You can generate a token in Overleaf’s Git dialog or account settings.
+
+```sh
+git clone --origin overleaf "https://git@git.overleaf.com/PROJECT_ID" wave-notes
+cd wave-notes
+```
+
+On GitHub, create an **empty** repository named `wave-notes`, choosing the visibility you want for the manuscript. Leave the README, license, and .gitignore options unchecked. Replace `OWNER` below with the GitHub user or organization that owns it. The first push creates GitHub’s `main` branch from your Overleaf history. [GitHub repository setup](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github)
+
+```sh
+git remote add origin "https://github.com/OWNER/wave-notes.git"
+git push -u origin HEAD:main
+code .
+```
+
+If `code` is unavailable in your terminal, use **File → Open Folder** in VS Code and select `wave-notes`.
+
+![Example terminal commands clone the Overleaf project, name the two remotes, push the first GitHub branch, and open the checkout in VS Code.](https://raw.githubusercontent.com/rajeshshrestha/tex-pdf-split/v0.6.5/docs/demos/clone-overleaf-project.gif)
+
+[Download the Git clone walkthrough (MP4, 23 seconds)](https://github.com/rajeshshrestha/tex-pdf-split/releases/download/v0.6.5/clone-overleaf-project.mp4)
+
+### 3. Configure the connection in TeXLeaf
+
+Open the **TeXLeaf** leaf icon in the Activity Bar. In **Project Sync**, choose **Configure Overleaf Connection → Use remote overleaf**. The sidebar confirms that direct synchronization uses `origin` and `overleaf`. Choose **Check Sync Status**. At this point, both remotes should show **0 ahead, 0 behind**.
+
+![TeXLeaf’s connection picker selects the existing overleaf remote, then the sidebar reports the status of GitHub and Overleaf separately.](https://raw.githubusercontent.com/rajeshshrestha/tex-pdf-split/v0.6.5/docs/demos/connect-texleaf.gif)
+
+[Download the TeXLeaf connection walkthrough (MP4, 15 seconds)](https://github.com/rajeshshrestha/tex-pdf-split/releases/download/v0.6.5/connect-texleaf.mp4)
+
+**Already linked through Overleaf’s GitHub integration?** You can skip the two-remote setup. Clone the linked GitHub repository with `git clone GITHUB_REPOSITORY_URL`, open its folder, and select **Configure Overleaf Connection → Use the linked GitHub repository**. In this mode, use **Integrations → GitHub** in Overleaf to push browser edits to GitHub before checking status in TeXLeaf, or pull from GitHub after publishing local edits. [Overleaf’s GitHub synchronization guide](https://docs.overleaf.com/integrations-and-add-ons/git-integration-and-github-synchronization/github-synchronization)
+
+### 4. Auto-commit and synchronize your edits
+
+For a **one-time commit**, edit `main.tex`, choose **Auto-Commit Selected Files and Synchronize**, check the files to publish, and click **OK**. TeXLeaf saves and commits the selected files, then synchronizes the branch. In the example, `main.tex` reaches both remotes and the unchecked `notes.tex` stays local.
+
+For **automatic commits on save**, choose **Configure Auto-Commit on Save**, check `main.tex`, and click **OK**. The sidebar shows **On · 1 file**. Edit and save that file in VS Code to trigger the next commit and sync. Reopen the same control to pause it, change the watched files, or turn it off.
+
+![TeXLeaf commits only main.tex, enables auto-commit on save for that file, and shows both remotes matching after a second edit is saved.](https://raw.githubusercontent.com/rajeshshrestha/tex-pdf-split/v0.6.5/docs/demos/auto-commit-and-sync.gif)
+
+[Download the auto-commit walkthrough (MP4, 26 seconds)](https://github.com/rajeshshrestha/tex-pdf-split/releases/download/v0.6.5/auto-commit-and-sync.mp4)
+
+### 5. Check sync status and bring in an Overleaf edit
+
+After a collaborator edits in Overleaf, click **Check Sync Status**. This fetches the branch tips and reports counts from the perspective of your local branch. **1 behind Overleaf** means Overleaf has one incoming commit. **1 ahead of GitHub** means your local branch has one commit to publish there.
+
+Click **Synchronize** to apply the newer revision and bring the other destination up to date. Run **Check Sync Status** again. Both remotes should show **0 ahead, 0 behind**. If independent commits require a merge, TeXLeaf stops and offers **Review and Merge Changes**.
+
+![A status check shows one incoming Overleaf commit. Synchronize brings its new sentence into main.tex and pushes it to GitHub. The final check shows both remotes in sync.](https://raw.githubusercontent.com/rajeshshrestha/tex-pdf-split/v0.6.5/docs/demos/check-status-and-sync.gif)
+
+[Download the status and synchronization walkthrough (MP4, 20 seconds)](https://github.com/rajeshshrestha/tex-pdf-split/releases/download/v0.6.5/check-status-and-sync.mp4)
+
 ## Install and open your first PDF
 
 1. Use VS Code 1.114 or later. Install a TeX distribution that provides `latexmk`, `synctex`, and the engine your project uses. These programs must be available on the machine where the VS Code workspace runs. Git is required for Project Sync.
@@ -75,10 +140,6 @@ Open **TeXLeaf → Project Sync** in your LaTeX project. **Check Sync Status** f
 - **Auto-Commit Selected Files and Synchronize** opens a checklist of changed files, including new files and deletions. Check the whole files to publish and press Enter. The extension saves selected open files, generates a commit message, and synchronizes the branch. Other staged changes keep their staging.
 - **Configure Auto-Commit on Save** remembers a file selection for this workspace and branch. After you enable it, saving a selected file in VS Code automatically commits its saved contents and synchronizes. Nearby saves are grouped into one commit. Use the same command to change files, pause, resume, or turn it off. A merge or push error pauses automatic publishing. Use **Synchronize** or **Review and Merge Changes** to finish, then resume when ready.
 - Both auto-commit pickers include Git-tracked files of any type, including extensionless files such as `latexmkrc`. New, untracked files qualify when their extension appears in `texPdfSplit.sync.fileExtensions`. The default list covers LaTeX sources, bibliography and style files, figures, and plot data. Auto-commit on save checks the same rule for each selected file.
-
-![Project Sync lists two edited files. Selecting only results.tex commits and pushes it, and the status confirms that the other edit remains local.](https://raw.githubusercontent.com/rajeshshrestha/tex-pdf-split/v0.6.4/docs/demos/selected-file-sync.gif)
-
-[Download the selected-file sync video (MP4)](https://github.com/rajeshshrestha/tex-pdf-split/releases/download/v0.6.4/selected-file-sync.mp4)
 
 - **Using an Overleaf-linked GitHub repository.** The default connection uses `origin` and its default branch. In Overleaf, use **Integrations → GitHub → Push Overleaf changes to GitHub** to make browser edits visible to VS Code. After synchronizing in VS Code, pull the changes from GitHub in the same Overleaf dialog. Project Sync detects outstanding `overleaf-*` and `overleaf/*` conflict branches. Use **Review an Overleaf Branch on GitHub** for a branch with another name. [Overleaf’s GitHub synchronization guide](https://docs.overleaf.com/integrations-and-add-ons/git-integration-and-github-synchronization/github-synchronization)
 - **Publishing directly to both destinations.** Choose **Configure Overleaf Connection** and select a separate Git remote or paste the project’s Overleaf Git URL. The extension stores the remote selection in the checkout’s Git configuration and discovers the remote branch. Authentication uses VS Code’s Git environment and your Git credential helper. For Overleaf HTTPS, enter `git` as the username and your Overleaf Git token as the password when prompted. [Overleaf’s Git authentication guide](https://docs.overleaf.com/integrations-and-add-ons/git-integration-and-github-synchronization/git-integration/git-integration-authentication-tokens)
