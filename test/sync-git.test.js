@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
-const { value, sync, inspect, startReview, currentReview, reviewFiles, resolveFile, finishReview, abortReview, commitFiles, selectableFiles, autoCommitFileFilter } = require('../sync-git');
+const { value, sync, connection, inspect, startReview, currentReview, reviewFiles, resolveFile, finishReview, abortReview, commitFiles, selectableFiles, autoCommitFileFilter } = require('../sync-git');
 
 async function fixture(t) {
   const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'tex sync '));
@@ -41,6 +41,46 @@ async function commit(dir, file, text) {
   return value(dir, ['rev-parse', 'HEAD']);
 }
 const tip = dir => value(dir, ['rev-parse', 'HEAD']);
+
+test('an Overleaf clone checks, pushes, pulls and stops on divergence using only origin', async t => {
+  const { local, overleaf, editor, github } = await fixture(t);
+  const otherTip = await tip(github);
+  await value(local, ['remote', 'remove', 'origin']);
+  await value(local, ['remote', 'rename', 'overleaf', 'origin']);
+  const url = 'https://git@git.overleaf.com/000000000000000000000001';
+  await value(local, ['config', 'url.' + overleaf + '.insteadOf', url]);
+  await value(local, ['remote', 'set-url', 'origin', url]);
+  await value(local, ['branch', '-m', 'master']);
+  const cfg = await connection(local);
+  assert.deepEqual(cfg, { overleaf: 'origin' });
+  assert.deepEqual((await inspect(local, cfg)).targets.map(tip => tip.label), ['Overleaf']);
+  const incoming = await commit(editor, 'online.tex', 'Online edit');
+  await value(editor, ['push', 'overleaf', 'HEAD:master']);
+  assert.equal((await sync(local, cfg)).oid, incoming);
+  await fs.writeFile(path.join(local, 'chapter.tex'), 'Watched edit');
+  assert.equal(await commitFiles(local, ['chapter.tex'], 'master'), true);
+  await value(local, ['remote', 'add', 'github', github]);
+  assert.equal((await sync(local, await connection(local))).oid, await tip(local));
+  assert.equal(await tip(overleaf), await tip(local));
+  assert.equal(await tip(github), otherTip);
+  await commit(local, 'local.tex', 'Independent local edit');
+  await value(editor, ['pull', '--ff-only', 'overleaf', 'master']);
+  const theirs = await commit(editor, 'online.tex', 'Independent online edit');
+  await value(editor, ['push', 'overleaf', 'HEAD:master']);
+  assert.equal((await sync(local, cfg)).result, 'diverged');
+  assert.equal(await tip(overleaf), theirs);
+});
+
+test('explicit direct, linked and legacy paired connection choices survive reopening', async t => {
+  const { local } = await fixture(t);
+  assert.deepEqual(await connection(local), { github: 'origin' });
+  await value(local, ['config', 'texpdfsplit.overleafRemote', 'overleaf']);
+  assert.deepEqual(await connection(local), { github: 'origin', overleaf: 'overleaf' });
+  for (const choice of [{ overleaf: 'overleaf' }, { github: 'origin' }, { github: 'origin', overleaf: 'overleaf' }]) {
+    await value(local, ['config', 'texpdfsplit.connection', JSON.stringify(choice)]);
+    assert.deepEqual(await connection(local), choice);
+  }
+});
 
 test('auto-commit filters only untracked paths and rechecks tracked status for saved selections', async t => {
   const { local } = await fixture(t);

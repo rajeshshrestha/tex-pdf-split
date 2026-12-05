@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.6
+
+- Recognize a checkout cloned from Overleaf and synchronize directly with its Git remote. GitHub can be added later.
+- Show project setup, compilation, two-way Ctrl+click navigation, selected-file commits, auto-commit on save, and incoming changes in the Marketplace walkthrough.
+
 ## 0.6.5
 
 - Lead the Marketplace overview with five captioned videos on creating an Overleaf project, cloning it, connecting TeXLeaf, auto-committing edits, and synchronizing incoming changes.

@@ -40,6 +40,7 @@ function registerSync(context) {
   let root;
   let status;
   let review;
+  let hasGithub = false;
   let files = [];
   let busy = false;
   let gitApi;
@@ -51,7 +52,7 @@ function registerSync(context) {
   const tree = vscode.window.createTreeView('texPdfSplit.syncView', { treeDataProvider: {
     onDidChangeTreeData: changed.event,
     getChildren() {
-      const ids = review ? ['finish', 'abort', 'onSave'] : ['check', 'sync', 'selected', 'onSave', 'staged', 'review', 'pickBranch', 'connect'];
+      const ids = review ? ['finish', 'abort', 'onSave'] : ['check', 'sync', 'selected', 'onSave', 'staged', 'review', ...(hasGithub ? ['pickBranch'] : []), 'connect'];
       return [...ids.map(id => ({ id })), ...files.map(entry => ({ id: 'file', ...entry }))];
     },
     async getTreeItem(node) {
@@ -85,6 +86,7 @@ function registerSync(context) {
   async function refresh(dir) {
     if (dir !== root) status = undefined;
     root = dir;
+    try { hasGithub = Boolean(root && (await destinations(root)).github); } catch { hasGithub = false; }
     review = root && await syncGit.currentReview(root);
     files = review ? await syncGit.reviewFiles(root, review) : [];
     tree.description = root ? path.basename(root) : undefined;
@@ -98,10 +100,13 @@ function registerSync(context) {
     }
     return gitApi;
   }
+  function destinations(dir) {
+    const cfg = vscode.workspace.getConfiguration('texPdfSplit.sync', vscode.Uri.file(dir));
+    return syncGit.connection(dir, cfg.get('githubRemote', 'origin'));
+  }
   async function settings(dir) {
     const cfg = vscode.workspace.getConfiguration('texPdfSplit.sync', vscode.Uri.file(dir));
-    return { github: cfg.get('githubRemote', 'origin'), githubBranch: cfg.get('githubBranch'),
-      overleaf: await syncGit.optional(dir, ['config', '--local', '--get', 'texpdfsplit.overleafRemote']),
+    return { ...await destinations(dir), githubBranch: cfg.get('githubBranch'),
       overleafBranch: cfg.get('overleafBranch'), env: (await api())?.git.env };
   }
   function saved(dir) {
@@ -139,7 +144,7 @@ function registerSync(context) {
       const choice = await vscode.window.showWarningMessage('Sync stopped for merge review. ' + status, 'Review Changes');
       if (choice) await start(dir, state);
     } else {
-      status = (config.overleaf ? 'GitHub and Overleaf match' : 'GitHub matches the local branch') + ' at ' + state.oid.slice(0, 8) + '.';
+      status = (state.targets.length === 1 ? state.targets[0].label + ' matches the local branch' : 'GitHub and Overleaf match the local branch') + ' at ' + state.oid.slice(0, 8) + '.';
       if (await syncGit.trackedChanges(dir)) status += ' Uncommitted tracked edits remain local.';
       if (!config.overleaf) status += ' ' + linkedHint;
       if (!automatic) void vscode.window.showInformationMessage(status);
@@ -244,34 +249,49 @@ function registerSync(context) {
   }), vscode.workspace.onDidChangeConfiguration(event => {
     if (event.affectsConfiguration('texPdfSplit.sync.fileExtensions')) changed.fire();
   }), { dispose() { disposed = true; clearTimeout(timer); pending.clear(); } });
-  async function configure(dir, cfg) {
-    const remoteNames = await syncGit.remotes(dir);
-    const choices = [{ label: 'Use the linked GitHub repository', description: cfg.github, linked: true },
-      ...remoteNames.filter(name => name !== cfg.github).map(name => ({ label: 'Use remote ' + name, remote: name })),
-      { label: 'Connect an Overleaf Git URL', description: 'Push directly to Overleaf and GitHub' }];
+  async function configure(dir) {
+    const names = await syncGit.remotes(dir);
+    let current;
+    try { current = await destinations(dir); } catch { current = {}; }
+    const direct = names.includes(current.overleaf) ? current.overleaf : undefined;
+    const ordered = direct ? [direct, ...names.filter(name => name !== direct)] : names;
+    const choices = ordered.map(remote => ({ label: 'Use Overleaf remote ' + remote, remote }));
+    choices.push({ label: 'Connect an Overleaf Git URL', mode: 'url' });
+    if (names.length > 1) choices.push({ label: 'Synchronize with Overleaf and GitHub', mode: 'both' });
+    const others = names.filter(name => name !== direct);
+    if (others.length) choices.push({ label: 'Use the linked GitHub repository', mode: 'linked' });
     const choice = await vscode.window.showQuickPick(choices, { title: 'Overleaf connection for ' + path.basename(dir) });
     if (!choice) return;
-    if (choice.linked) {
-      if (cfg.overleaf) await syncGit.git(dir, ['config', '--local', '--unset-all', 'texpdfsplit.overleafRemote']);
-      status = 'Using ' + cfg.github + '. ' + linkedHint;
-      return;
-    }
-    let remote = choice.remote;
-    if (!remote) {
+    const pick = (remotes, title) => remotes.length === 1 ? remotes[0] : vscode.window.showQuickPick(remotes, { title });
+    let overleaf = choice.remote;
+    let github;
+    if (choice.mode === 'url') {
       const input = await vscode.window.showInputBox({ title: 'Overleaf project or Git URL', placeHolder: 'https://git.overleaf.com/…',
-        prompt: 'Use the project URL or the HTTPS URL from Overleaf’s Git integration. Git will handle authentication.',
+        prompt: 'Paste the project URL or the HTTPS URL from Overleaf’s Git integration.',
         validateInput: val => overleafUrl(val) ? undefined : 'Enter an HTTPS project or Git URL without a token or password.' });
       if (!input) return;
       const url = overleafUrl(input);
-      remote = 'overleaf';
-      for (let n = 2; remoteNames.includes(remote); n++) {
-        if (await syncGit.value(dir, ['remote', 'get-url', remote]) === url) break;
-        remote = 'overleaf-' + n;
+      for (const name of names) {
+        const stored = await syncGit.value(dir, ['config', '--get', 'remote.' + name + '.url']);
+        if (overleafUrl(stored) === url) { overleaf = name; break; }
       }
-      if (!remoteNames.includes(remote)) await syncGit.git(dir, ['remote', 'add', remote, url]);
+      if (!overleaf) {
+        overleaf = 'overleaf';
+        for (let n = 2; names.includes(overleaf); n++) overleaf = 'overleaf-' + n;
+        await syncGit.git(dir, ['remote', 'add', overleaf, url]);
+      }
+    } else if (choice.mode === 'both') {
+      overleaf = await pick(ordered, 'Choose the Overleaf remote');
+      if (!overleaf) return;
+      github = await pick(names.filter(name => name !== overleaf), 'Choose the GitHub remote');
+      if (!github) return;
+    } else if (choice.mode === 'linked') {
+      github = await pick(others, 'Choose the GitHub remote linked in Overleaf');
+      if (!github) return;
     }
-    await syncGit.git(dir, ['config', '--local', 'texpdfsplit.overleafRemote', remote]);
-    status = 'Direct synchronization uses ' + cfg.github + ' and ' + remote + '.';
+    await syncGit.git(dir, ['config', '--local', 'texpdfsplit.connection', JSON.stringify({ overleaf, github })]);
+    status = overleaf ? 'Overleaf uses ' + overleaf + '.' + (github ? ' GitHub uses ' + github + '.' : '')
+      : 'Using ' + github + '. ' + linkedHint;
   }
   async function fileAction(dir, node) {
     const current = await syncGit.currentReview(dir);
@@ -307,9 +327,9 @@ function registerSync(context) {
       if (!dir) return;
       await refresh(dir);
       tree.description = actions[id][0] + '…';
+      if (id === 'connect') return await configure(dir);
       const cfg = await settings(dir);
       if (id === 'onSave') return await configureOnSave(dir, cfg);
-      if (id === 'connect') return await configure(dir, cfg);
       if (id === 'file') return await fileAction(dir, node);
       if (id === 'abort') {
         saved(dir);
@@ -320,7 +340,7 @@ function registerSync(context) {
       }
       if (id === 'finish') {
         if (!await vscode.window.showInformationMessage('Commit the staged merge result and synchronize ' +
-          (cfg.overleaf ? 'with GitHub and Overleaf?' : 'with the linked GitHub branch?'), { modal: true }, 'Commit and Synchronize')) return;
+          ('with ' + [cfg.overleaf && 'Overleaf', cfg.github && 'GitHub'].filter(Boolean).join(' and ') + '?'), { modal: true }, 'Commit and Synchronize')) return;
         await syncGit.finishReview(dir, () => saved(dir));
       } else if (review) { await vscode.commands.executeCommand('texPdfSplit.syncView.focus'); return; }
       if (id === 'sync' || id === 'finish') return await synchronize(dir, cfg);
@@ -352,7 +372,7 @@ function registerSync(context) {
       }
       let extra;
       if (id === 'pickBranch') {
-        if (cfg.github.startsWith('-') || !(await syncGit.remotes(dir)).includes(cfg.github)) throw new Error('Choose an existing GitHub remote in the extension settings.');
+        if (!cfg.github || cfg.github.startsWith('-') || !(await syncGit.remotes(dir)).includes(cfg.github)) throw new Error('Choose an existing GitHub remote in the extension settings.');
         const { stdout } = await syncGit.git(dir, ['ls-remote', '--heads', cfg.github], [0], cfg.env);
         const names = stdout.trim().split('\n').filter(Boolean).map(line => line.split('\trefs/heads/')[1]);
         extra = await vscode.window.showQuickPick(names.sort((a,b) => Number(/^overleaf/i.test(b)) - Number(/^overleaf/i.test(a)) || a.localeCompare(b)), { title: 'Choose the Overleaf conflict branch on GitHub' });

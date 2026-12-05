@@ -54,6 +54,30 @@ async function remotes(root) {
   return (await value(root, ['remote'])).split('\n').filter(Boolean);
 }
 
+// New choices are written together so a push always sees one complete configuration.
+async function connection(root, defaultGithub = 'origin') {
+  const stored = await optional(root, ['config', '--local', '--get', 'texpdfsplit.connection']);
+  if (stored) {
+    let choice;
+    try { choice = JSON.parse(stored); } catch { /* Diagnosed below. */ }
+    const validRemote = name => typeof name === 'string' && name.length > 0 && !name.startsWith('-');
+    if (!choice || !(choice.github || choice.overleaf) ||
+        [choice.github, choice.overleaf].some(name => name !== undefined && !validRemote(name))) {
+      throw new Error('Use Configure Overleaf Connection to select the sync destinations again.');
+    }
+    return { ...(choice.github && { github: choice.github }), ...(choice.overleaf && { overleaf: choice.overleaf }) };
+  }
+  const legacy = await optional(root, ['config', '--local', '--get', 'texpdfsplit.overleafRemote']);
+  if (legacy) return { github: defaultGithub, overleaf: legacy };
+
+  // Read the configured clone URL before any Git transport rewrites.
+  const urls = await optional(root, ['config', '--get-regexp', '^remote\\..*\\.url$']);
+  const direct = urls.split('\n').map(line => /^remote\.(.+)\.url https:\/\/(?:[^/@\s]+@)?git\.overleaf\.com(?::443)?\//i.exec(line)?.[1]).filter(Boolean);
+  if (direct.includes('origin')) return { overleaf: 'origin' };
+  if (direct.length === 1 && !(await remotes(root)).includes(defaultGithub)) return { overleaf: direct[0] };
+  return { github: defaultGithub };
+}
+
 function repositoryAddress(raw) {
   const ssh = /^([^/@:]+@)?([\w.-]+):([^/].*)$/.exec(raw);
   if (ssh && !/^[A-Za-z]:[\\/]/.test(raw)) raw = 'ssh://' + ssh[2] + '/' + ssh[3];
@@ -92,20 +116,23 @@ async function endpoint(root, remote, label, requestedBranch, env) {
 
 async function inspect(root, config, extraBranch) {
   const local = { label: 'Local', branch: await branch(root), oid: await head(root) };
-  const github = await endpoint(root, config.github, 'GitHub', config.githubBranch, config.env);
-  if (local.branch !== github.branch) {
-    const upstreamRemote = await optional(root, ['config', '--get', 'branch.' + local.branch + '.remote']);
-    const upstreamBranch = await optional(root, ['config', '--get', 'branch.' + local.branch + '.merge']);
-    if (upstreamRemote !== github.remote || upstreamBranch !== 'refs/heads/' + github.branch) {
-      throw new Error('Check out ' + github.branch + ' or a local branch tracking ' + github.remote + '/' + github.branch + '.');
-    }
-  }
-  const targets = [github];
+  const targets = [];
+  const github = config.github && await endpoint(root, config.github, 'GitHub', config.githubBranch, config.env);
+  if (github) targets.push(github);
   if (config.overleaf) {
     if (config.overleaf === config.github) throw new Error('Choose a separate Overleaf Git remote for direct publishing.');
     const overleaf = await endpoint(root, config.overleaf, 'Overleaf', config.overleafBranch, config.env);
-    if (overleaf.address === github.address) throw new Error('Both remotes point to the same repository. Use the linked GitHub connection or choose the separate Overleaf Git URL.');
+    if (overleaf.address === github?.address) throw new Error('Both remotes point to the same repository. Choose a single destination or two distinct remotes.');
     targets.push(overleaf);
+  }
+  const primary = targets[0];
+  if (!primary) throw new Error('Choose a Git remote in Configure Overleaf Connection.');
+  if (local.branch !== primary.branch) {
+    const upstreamRemote = await optional(root, ['config', '--get', 'branch.' + local.branch + '.remote']);
+    const upstreamBranch = await optional(root, ['config', '--get', 'branch.' + local.branch + '.merge']);
+    if (upstreamRemote !== primary.remote || upstreamBranch !== 'refs/heads/' + primary.branch) {
+      throw new Error('Check out ' + primary.branch + ' or a local branch tracking ' + primary.remote + '/' + primary.branch + '.');
+    }
   }
   const tips = [local, ...targets];
   const conflictBranches = new Set();
@@ -119,7 +146,7 @@ async function inspect(root, config, extraBranch) {
       conflictBranches.add(name);
     }
   }
-  if (extraBranch && extraBranch !== github.branch) conflictBranches.add(extraBranch);
+  if (github && extraBranch && extraBranch !== github.branch) conflictBranches.add(extraBranch);
   for (const name of conflictBranches) {
     const tip = await endpoint(root, config.github, 'Overleaf conflict branch', name, config.env);
     if (!await isAncestor(root, tip.oid, github.oid) && !await isAncestor(root, tip.oid, local.oid)) tips.push(tip);
@@ -348,4 +375,4 @@ async function abortReview(root) {
   await git(root, ['merge', '--abort']);
 }
 
-module.exports = { git, value, optional, remotes, isAncestor, trackedChanges, branch, inspect, sync, stagedTree, commitStaged, selectableFiles, autoCommitFileFilter, commitFiles, currentReview, startReview, reviewFiles, resolveFile, finishReview, abortReview };
+module.exports = { git, value, optional, remotes, connection, isAncestor, trackedChanges, branch, inspect, sync, stagedTree, commitStaged, selectableFiles, autoCommitFileFilter, commitFiles, currentReview, startReview, reviewFiles, resolveFile, finishReview, abortReview };
